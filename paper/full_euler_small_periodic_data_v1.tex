@@ -1,0 +1,908 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Full 1D Euler Equations Have Global Entropy Solutions for Small Periodic Data, Solving a Problem Stated as Open by Qu and Xin (2016)},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\CC}{\mathcal C}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Full Euler equations with small periodic data]{The Full 1D Euler Equations Have Global Entropy Solutions for Small Periodic Data, Solving a Problem Stated as Open by Qu and Xin (2016)}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35L65; Secondary 76N15, 35L67, 35B40}
+\keywords{compressible Euler equations, entropy solutions, periodic data, global existence, front tracking, shock waves, decay of waves, entropy variation, hyperbolic conservation laws}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25773814}{December 30, 2026, 01:25 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/PNHLK.BZFJM}{mathpreprints.org/PNHLK.BZFJM}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that the full Euler equations of gas dynamics in one space dimension, which conserve mass, momentum and energy, have entropy solutions for all time when the initial data are periodic, close to a constant state, and of small total variation per period. The total variation per period stays bounded, uniformly in time, by a constant times the size of the data. For isentropic gases global existence is a theorem of Glimm and Lax (1970). For the full system Qu and Xin (2016) identified it as an open problem. There sound can be reflected at entropy variations and need not decay, and to our knowledge general existence results for such data and gas laws previously covered only long finite times. Near the constant state the gas law is smooth and general, with positive temperature, a strictly convex internal energy and a pressure that, at fixed entropy, has a negative first and a positive second derivative in the specific volume. The main point is a bound, uniform in time, for the spatial variation of the entropy that shocks create. We show that it is controlled by the physical entropy production, up to terms of third order in the size of the data, through a functional that measures only waves in dense clusters. As time tends to infinity the entropy, as a function of the mass coordinate, converges in total variation to a limit, and the strength of the largest shock tends to zero. At every time $t>0$ the variation of the sound per period is at most a constant times the sum of $1/t$ and the variation of the limiting entropy, where the unit of mass is the mass in one period. So the sound decays at least at the rate of Glimm and Lax if the limiting entropy is constant.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/PNHLK.BZFJM}{mathpreprints.org/PNHLK.BZFJM} and \href{https://github.com/david44hello/paper_full_euler_small_periodic_data/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-30, 01:25 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25773814}{doi:10.5281/zenodo.25773814} (latest \href{https://doi.org/10.5281/zenodo.25773813}{25773813}) \textperiodcentered{} \href{https://github.com/david44hello/paper_full_euler_small_periodic_data/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_full_euler_small_periodic_data/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+We consider the Euler equations of gas dynamics in one space dimension, with conservation of mass, momentum and energy, for initial data that are periodic in space and close to a constant state. In the mass coordinate $m$ they are
+\[
+\partial_tv-\partial_mu=0,\qquad\partial_tu+\partial_mp=0,\qquad\partial_t\bigl(e+\tfrac12u^2\bigr)+\partial_m(pu)=0 ,
+\]
+where $v$ is the specific volume, $u$ the velocity, $S$ the entropy, $e=e(v,S)$ the internal energy and $p=-\partial_ve$ the pressure. The unit of mass is the mass in one period. By the variation of the sound we mean the total variation of $u$ and $p$ per period. An entropy solution is a weak solution with $\partial_tS\ge0$ in the sense of distributions.
+\begin{itemize}
+\item \textbf{Global solutions.} We prove that an entropy solution exists for all time and that its total variation per period stays bounded by a constant times the size of the data (Theorem~\ref{thm:global}). Qu and Xin \cite{QX16} identified the global existence question as open.
+\item \textbf{Long times.} The entropy, as a function of the mass coordinate, converges in total variation to a limit $S_\infty$, and the strength of the largest shock tends to zero. At every time $t>0$ the total variation of the sound per period is at most a constant times $\operatorname{Var}S_\infty+1/t$, where $\operatorname{Var}$ is the total variation per period. So the sound decays at least like $1/t$, as in the theorem of Glimm and Lax, if the limiting entropy is constant (Theorem~\ref{thm:long}).
+\item \textbf{General gas laws.} The internal energy is a smooth function of specific volume and entropy. Near the constant state we only use positive temperature, strict convexity of the internal energy, and that the pressure, at fixed entropy, has a negative first and a positive second derivative in the specific volume.
+\end{itemize}
+
+For the isentropic equations the global existence is a theorem of Glimm and Lax \cite{GL} from 1970. Waves of one family that meet cancel or merge into shocks, and the total variation per period is at most of order $1/t$. For data on the line with small total variation Glimm \cite{Glimm} constructed global solutions for strictly hyperbolic systems whose characteristic families are genuinely nonlinear or linearly degenerate. The solutions obtained as limits of front tracking form a semigroup that is Lipschitz continuous in $L^1$ \cite{BressanBook}. For the full Euler equations with periodic data neither the argument of Glimm and Lax nor that of Glimm applies directly. The waves of different families meet again
+and again, and no decreasing functional of Glimm's type is known. Sound waves can be partly reflected at variations of the entropy, and this resonance can stop their decay. Temple and Young \cite[p.~70]{TY} describe the reflected wave as an echo. For a weak sound wave meeting an entropy jump, the reflected strength is at most a constant times the incident strength times the magnitude of the entropy jump. The error in superposing two weak sound waves is at most cubic in their strengths. For separable gas laws and entropy profiles on an interval that satisfy a condition of nonresonance, which concerns the frequencies of the linearized equations, Temple and Young construct solutions without shocks that are, after an extension by reflection, periodic in space and time. The known existence results for general small periodic data reach long but finite times \cite{TY96,QX15}. Qu and Xin also cite the vanishing-viscosity result of Chen and Dafermos \cite{CD} for special systems. For a model of weakly nonlinear gas dynamics, derived by Majda and Rosales \cite{MR}, Qu and Xin \cite{QX16} proved global
+existence. We are not aware of a solution of the problem for the full Euler system since then.
+
+\begin{theorem}\label{thm:intro}
+Consider a gas law with a smooth internal energy that satisfies the usual conditions near a constant state $\bar U$ with positive specific volume: positive temperature, strict convexity of the internal energy, and a pressure whose first derivative in the specific volume is negative and whose second derivative is positive, both at fixed entropy. There are $\delta_0,C>0$ that depend only on the gas law and on $\bar U$, such that the following holds. If the data are periodic in the mass coordinate with period one, and their distance to $\bar U$ in the supremum norm and their total variation per period are at most $\delta\le\delta_0$, then the Euler equations have an entropy solution for all $t\ge0$ whose total variation per period is at most
+$C\delta$ at every time. For this solution the entropy, as a function of the mass coordinate, converges in total variation to a limit $S_\infty$ as $t\to\infty$, and the largest jump of the velocity at a shock tends to zero. For every $t>0$ the total variation of velocity and pressure per period is at most $C(\operatorname{Var}S_\infty+1/t)$, where $\operatorname{Var}S_\infty$ is the total variation of $S_\infty$ per period.
+\end{theorem}
+
+The precise statements are Theorems~\ref{thm:global} and~\ref{thm:long}. Data that are periodic in the space variable are periodic in the mass coordinate, where the period is the mass in one period in space. A change of units makes it one. For the period $P$ the term $1/t$ in the last estimate becomes $P/t$. The specific volume stays near a positive constant, and its integral over one period in the mass coordinate, which is the period in space, is conserved. Entropy solutions in the two coordinates correspond to each other \cite{Wagner}. In our case this is elementary: since $\partial_tv=\partial_mu$, there is a function $x(t,m)$ with $\partial_mx=v$ and $\partial_tx=u$. For each $t$ it is a bi-Lipschitz change of the coordinate, because $v$ is bounded from above and below, and one inserts test functions of the form $\varphi(t,x(t,m))$ into the equations for $u$ and for the energy, while the conservation of mass in space follows from $\rho\dd x=\dd m$. So existence and the bound for the variation hold in both coordinates. The convergence of the entropy is a statement in the mass coordinate, because contacts move with the gas in space. 
+
+The last estimate of the theorem describes which oscillations can survive. In addition, the variation of $S(t,\cdot)-S_\infty$ is at most $C(\operatorname{Var}S_\infty+1/t)^2$. If the limiting entropy is constant, the sound decays at least like $1/t$, and the variation of the entropy at least like $1/t^2$. Constant entropy at time zero is not the isentropic case. Shocks can create variation of the entropy, of at most second order in $\delta$, and we do not know whether it disappears. So for such data the total variation of the sound is at most $C(\delta^2+1/t)$. In general the surviving sound is at most of the order of the variation of the limiting entropy. This is consistent with \cite{TY}.
+
+\subsection{Idea of the proof}
+Let $A(t)$ be the total strength of the sound waves per period and $K(t)$ the total strength of the contacts. The variation of the entropy differs from $K$ only by the jumps at the shocks, which are of third order.
+
+\emph{The sound is under control if $K$ is.} In one unit of time reflections at contacts increase the sound at most by the factor $1+CK$, and all other interactions at most by the factor $1+CA^2$. So on time intervals of length $a=\eta/(K+A^2)$, with a small constant $\eta$, the sound is almost free, and the rarefactions decay by spreading, as in \cite{GL} and \cite{BC}. This gives $A\le C(K+A^2)/\eta+C\eta A$ after the time $a$. Hence $A$ stays bounded by a multiple of $A(0)+\sup K$. Qu and Xin \cite{QX16} used this mechanism for their model, in which the entropy wave is prescribed: the decay dominates as soon as the sound is much stronger than the entropy wave.
+
+\emph{The entropy is the difficulty.} In a front tracking approximation the entropy varies, up to the error of the approximation, only at contacts and shocks, and $K$ can only grow in interactions in which a shock comes in or goes out. Each event creates entropy variation of at most third order in the strengths of the sound waves. This is a special property of the Euler system: a sound wave of strength $\beta$ changes a contact $k$ only by $O(|k||\beta|^3)$, because the entropy is constant across rarefactions and jumps only by $O(|\beta|^3)$ at shocks. A bound by $A^3$ per unit time is useless, because the sound need not decay. What is available is the physical entropy, the integral of $S$ over a period. It never decreases, it grows by at most $C\delta^2$ in all for data of size $\delta$, and its rate of growth is comparable with $\sum|\sigma|^3$, where the sum runs over the shocks at time $t$. So we would like to bound the new variation in space, that is, the variation of $S(t)-S(s)$ for $s<t$, by the integral of this sum over a slightly longer time, up to small terms, and not only by $A^3$. This fails for some pairs of times. Many small waves close to each other may be about to form a large shock, or a large shock may be about to be destroyed by a rarefaction.
+
+\emph{Dense clusters.} We measure such configurations by the functional
+\[
+\CC_B=\sup\Bigl\{\sum_j\mathsf V(I_j)^3:\ I_j\text{ disjoint intervals with }\mathsf V(I_j)\ge B|I_j|\Bigr\},
+\]
+where $B$ is a large constant and $\mathsf V$ is the strength of the waves of one family of sound waves. We add the values for the two families. Contacts do not count. Only clusters whose mean density is at least $B$ count. Such clusters decide their fate within a time of order $1/B$. Dense rarefactions spread, so from time one on they are controlled by what interactions have created, and this carries a small factor, a power of $K+A^2$. A dense compression runs into shocks within a short time, and these shocks pay for it, unless dense rarefactions weaken it or interactions near it are strong. In these two cases the rarefactions or the interactions pay. So $\CC_B(t)$ is bounded by a constant times the physical entropy that is produced between $t$ and $t+1$, up to a small multiple of $\CC_B$ at neighboring times (Theorem~\ref{thm:main}). Summing over all time we get $\sum_n\operatorname{ess\,sup}_{[n,n+1]}\CC_B\le C\delta^2$ for data of size $\delta$. In a time step of length $c/B$ the entropy variation that is created is at most $C$ times the value of $\CC_B$ at the beginning of the step. So $K(t)\le K(0)+C\delta^2$ for almost every $t$.
+
+\emph{No global scheme.} We do not run an approximation scheme for all time. The solution itself is continued by the standard Riemann semigroup as long as its variation is small. The estimates for the waves are proved in front tracking approximations on time intervals of length at most one that start from the solution itself. For longer times we restart them.
+
+\subsection{What we do not prove}
+The data are close to a constant state and have small total variation per period, while the theory of Glimm and Lax for isentropic gases treats data of small oscillation. We do not prove uniqueness beyond the known local theory, and we do not decide whether $S_\infty$ is constant for generic data or whether the solution approaches one that is periodic in time. The constants are not computed.
+
+\subsection{Organization}
+Section~\ref{sec:setup} contains the gas law, the interaction estimates and the entropy budget. Section~\ref{sec:strip} studies strips between two characteristics and the decay of rarefactions. Section~\ref{sec:clusters} contains the estimate for dense clusters and the bound for the entropy variation. The proof is completed in Section~\ref{sec:closing}.
+
+\section{The system, its waves, and approximations}\label{sec:setup}
+
+\subsection{Gas law and variables}
+In the mass coordinate $m$ the Euler system is
+\begin{equation}\label{eq:euler}
+\partial_tv-\partial_mu=0,\qquad\partial_tu+\partial_mp=0,\qquad\partial_t\bigl(e+\tfrac12u^2\bigr)+\partial_m(pu)=0 .
+\end{equation}
+Here $v$ is the specific volume, $u$ the velocity, $e=e(v,S)$ the internal energy, $S$ the entropy and $p=-\partial_ve$ the pressure. We fix a constant state $\bar U$ with positive specific volume and assume that near $\bar U$ the function $e$ is smooth and strictly convex, with
+\begin{equation}\label{eq:gas}
+\partial_Se>0,\qquad\partial_vp(v,S)<0,\qquad\partial_v^2p(v,S)>0 .
+\end{equation}
+This holds for polytropic gases with an exponent $\gamma>1$ at every state with positive $v$ and $p$. We write states as $U=(u,p,S)$. All states are close to $\bar U$, and $c,C$ denote positive constants that depend only on the gas law and on $\bar U$. The characteristic speeds are $-\mathsf c$, $0$, $\mathsf c$ with $\mathsf c(p,S)=\sqrt{-\partial_vp}$, and $\partial_p\mathsf c>0$ by \eqref{eq:gas}. We call the waves of these families $z$-waves, contacts and
+$w$-waves. Let
+\[
+\phi(p,S)=\int_{\bar p}^p\frac{\dd p'}{\mathsf c(p',S)} .
+\]
+For smooth solutions with constant entropy $u-\phi$ and $u+\phi$ are the Riemann invariants. The first one is constant across $w$-rarefactions, that is, along the $w$-rarefaction curves in the space of states, and the second one across $z$-rarefactions.
+
+\subsection{Wave curves and interactions}
+The \emph{strength} of a sound wave is $|\sigma|$, where $\sigma=[u]$ is the jump of the velocity from left to right. Rarefactions have $\sigma>0$ and shocks have $\sigma<0$, in both families. Across a contact $u$ and $p$ are continuous. Its strength is $|k|$ with $k=[S]$. For a sound wave with left state $U$
+\begin{equation}\label{eq:curves}
+[\phi]=\pm\sigma+r(\sigma,U),\qquad[S]=s(\sigma,U),
+\end{equation}
+with $+$ for $w$-waves and $-$ for $z$-waves. For rarefactions $r=s=0$. Shock curves have contact of second order with rarefaction curves, so for shocks $r$ and $s$ are $|\sigma|^3$ times smooth functions of $(\sigma,U)$. The functions are different for the two families. At a shock the Hugoniot relation $[e]+\frac12(p_l+p_r)[v]=0$ and Taylor's formula at the left state give
+\[
+\partial_Se\,[S]=-\tfrac1{12}\,\partial_v^2p\,[v]^3+O([v]^4),\qquad[u]=-\dot x\,[v].
+\]
+So by \eqref{eq:gas} $c|\sigma|^3\le|s|\le C|\sigma|^3$, and the entropy behind a shock is larger than in front of it.
+
+A Riemann problem with states close to $\bar U$ has exactly one solution that consists of a small admissible $z$-wave $\alpha$, a contact $k$ and a small admissible $w$-wave $\beta$. The numbers $(\alpha,k,\beta)$ are functions of the states with Lipschitz derivatives.
+
+\begin{lemma}[Interactions]\label{lem:int}
+Let incoming waves meet at a point, and let the outgoing waves solve the Riemann problem between the outer states.
+\begin{itemize}
+\item[(i)] A sound wave $\beta$ and a contact $k$ give a sound wave $\beta'$ of the same family, a sound wave $\alpha'$ of the other family and a contact $k'$ with
+\[
+|\beta'-\beta|+|\alpha'|\le C|k\beta|,\qquad|k'-k|\le C|k||\beta|^3 .
+\]
+\item[(ii)] A $w$-wave $\beta$ and a $z$-wave $\alpha$ give $\beta',\alpha'$ and a contact $k'$ with
+$|\beta'-\beta|+|\alpha'-\alpha|+|k'|\le C|\alpha\beta|(\alpha^2+\beta^2)$.
+\item[(iii)] Two waves $\beta_1,\beta_2$ of one family give a wave $\beta'$ of this family, a wave $\alpha'$ of the other family and a contact $k'$ with
+$|\beta'-\beta_1-\beta_2|+|\alpha'|+|k'|\le C|\beta_1\beta_2|(|\beta_1|+|\beta_2|)$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+The jump of $u$ between the outer states is the sum of the $\sigma$, before and after the interaction. We also compare the jumps of $\phi$ and of $S$. Let $U_l$ be the left outer state. In this proof we take the pressure of $U_l$ as the lower limit $\bar p$ in the definition of $\phi$. Then \eqref{eq:curves} is still true, because $[S]$ is of third order at sound waves. A contact $k$ changes $\phi$ by $O(|k||p-\bar p|)$, and $|p-\bar p|$ is at most a constant times the strength of the waves. So it is as small as we like.
+
+(i) The changes $\beta'-\beta$, $\alpha'$ and $k'-k$ are functions of $k$, $\beta$ and $U_l$ with Lipschitz derivatives, and they vanish for $k=0$ and for $\beta=0$. This gives the first bound. Comparing $S$, we see that $k'-k$ is the difference between $s$ for the wave $\beta$ and for the wave $\beta'$, up to $|s(\alpha')|\le C|k\beta|^3$. The left states of the two waves differ by $O(|k|)$, since
+$|\alpha'|\le C|k\beta|$, and $s$ is Lipschitz in $U$ with constant $C|\beta|^3$. In $\sigma$ it has the Lipschitz constant $C\beta^2$ between $\beta$ and $\beta'$. So $|k'-k|\le C|\beta|^3|k|+C\beta^2|k\beta|+C|k\beta|^3$.
+
+(ii) We have $\alpha'+\beta'=\alpha+\beta$. Let $\theta=\beta'-\beta=\alpha-\alpha'$. As in (i), $\theta$ and $k'$ vanish for $\alpha=0$ and for $\beta=0$, and so $|\theta|+|k'|\le C|\alpha\beta|$. In particular each outgoing sound wave is comparable with the incoming wave of its family. By \eqref{eq:curves} the jump of $\phi$ is $\beta-\alpha$ before and $\beta'-\alpha'$ after the interaction, up to the terms $r$ and the contribution of $k'$. So $2\theta$ is a difference of terms $r$, up to $O(|k'||p-\bar p|)$, and $k'$ is a difference of terms $s$. For the $w$-wave the argument $\sigma$ has changed by $\theta$, and the left state
+by $O(|\alpha|+|\theta|+|k'|)$. This gives a difference of at most $C\beta^2|\theta|+C|\beta|^3(|\alpha|+|\theta|+|k'|)$. For the $z$-wave exchange $\alpha$ and $\beta$. Hence $|\theta|+|k'|\le C(|\beta|^3|\alpha|+|\alpha|^3|\beta|)+\frac12(|\theta|+|k'|)$ for small waves.
+
+(iii) Let both waves be $w$-waves. Now $\beta'+\alpha'=\beta_1+\beta_2$. Comparing $\phi$ and $S$ as before, we get
+\[
+|\alpha'|+|k'|\le C\sum_{g=r,s}\bigl|g(\beta_1+\beta_2,U_l)-g(\beta_1,U_l)-g(\beta_2,U_l)\bigr|+C\max(0,-\beta_2)^3|\beta_1|+\tfrac12(|\alpha'|+|k'|) .
+\]
+Here the second term on the right comes from the left state of the second wave. It is zero if this wave is a rarefaction, because then $g(\beta_2,U)=0$ for every left state $U$. If the second wave is a shock, this term is at most $C|\beta_1\beta_2|(|\beta_1|+|\beta_2|)$. Two rarefactions do not meet, so at least one of the two waves is a shock. If both are shocks, Taylor's formula bounds the sum by $C|\beta_1\beta_2|(|\beta_1|+|\beta_2|)$. If one is a shock $-b$ and the other one a rarefaction $\rho\le b$, the sum is at most $Cb^2\rho$. If $\rho>b$, then $g(\rho-b)=g(\rho)=0$ and $|g(-b)|\le Cb^3\le Cb^2\rho$.
+\end{proof}
+
+\subsection{Solutions and wave measures}
+All functions are periodic in $m$ with period $1$. Let $U$ be such a function of bounded variation with values close to $\bar U$. It has limits from both sides at every point, and we do not distinguish functions that differ only at jump points. Its \emph{wave measures} are the signed measures $\mu_w,\mu_z,\mu_c$ on the circle. On the part of $\dd U$ without atoms
+\[
+\mu_w=\tfrac12\bigl(\dd u+\mathsf c^{-1}\dd p\bigr),\qquad\mu_z=\tfrac12\bigl(\dd u-\mathsf c^{-1}\dd p\bigr),\qquad\mu_c=\dd S ,
+\]
+and an atom at $m$ has the values $\beta,\alpha,k$ of the Riemann problem with the states $U(m\mp)$. Let $A(U)=|\mu_w|(\T)+|\mu_z|(\T)$ and $K(U)=|\mu_c|(\T)$. Then $A+K$ is equivalent to the total variation of $U$ per period. For intervals $J$ we write $V_w(J)=|\mu_w|(J)$ and $V_z(J)=|\mu_z|(J)$.
+
+\emph{Local theory.} There is $\delta_1>0$ such that the following holds if $A(U_0)+K(U_0)\le\delta_1$ and $|U_0-\bar U|\le\delta_1$. We work on the covering line. On the time interval $[0,1]$ the solution in an interval $I$ of length one depends only on the data in a larger interval $I'$ of length $C$, where the total variation is at most $C\delta_1$. We extend the data from $I'$ to the line by constants. (If one wants data that are equal to one fixed state outside of a bounded set, one changes the two constants far away from $I$. This adds a variation of at most $C\delta_1$.) Now the theory of the Cauchy problem with small variation \cite{BressanBook} applies and gives a solution in $I$. By uniqueness and finite speed of propagation the solutions for different intervals $I$ agree where both are defined. So together they are a
+periodic entropy solution $U$ on $[0,1]$, the trajectory of the standard Riemann semigroup. Let the data of front tracking approximations $U^\eps$, with the conventions below, converge to $U_0$ in $L^1$, and let their variation stay bounded by $C\delta_1$. Then $U^\eps\to U$ in $L^1$, uniformly in time. This follows from the error formula for Lipschitz semigroups \cite{BressanBook}, on intervals that shrink faster than all waves move: a rarefaction front of size $\sigma\le2\eps$, or a sound front whose speed is changed by at most $\eps$, contributes at most $C\eps|\sigma|$ per unit time, and a nonphysical front at most $C$ times its strength. All nonphysical fronts together have a strength of at most $\eps$. We continue $U$ as long as $A+K$ stays below $\delta_1$ and $U$ stays close to $\bar U$. \emph{So a solution
+exists for all time if we bound $A+K$ and $|U-\bar U|$ by a small multiple of $\delta_1$ as long as it exists.} For the second quantity the variation is enough:
+
+\begin{lemma}\label{lem:mean}
+Let $|U(0)-\bar U|\le\delta$. As long as the solution exists, $|U(t)-\bar U|\le C(\delta+A(U(t))+K(U(t)))$.
+\end{lemma}
+\begin{proof}
+The means of the conserved quantities $q=(v,u,e+\frac12u^2)$ over a period do not depend on time and are within $C\delta$ of their values at $\bar U$. The function $q(t,\cdot)$ differs from its mean by at most its variation.
+\end{proof}
+
+\emph{Front tracking.} We use the algorithm in \cite[Chapter 7]{BressanBook} with a parameter $\eps$, only on time intervals of length at most one, and with the following conventions.
+\begin{itemize}
+\item At each interaction exactly two fronts meet. To reach this we change the speeds of sound fronts a little, by at most $\eps$ and by so little that the strict inequalities between speeds that we use stay true. In particular two neighboring rarefaction fronts of one family never meet. Such changes exist: between two interactions there are finitely many fronts, and three of them meet at one point only for exceptional values of the speeds. Contacts do not move. Apart from this change, shocks have their exact speed, and a rarefaction front has the mean of the speeds on its two sides.
+\item The data have at most $C/\eps$ jumps per period, with a fixed constant $C$. A rarefaction of strength $b$ that starts from the data, or that goes out of an interaction into which no front of its family comes, is cut into $\lceil b/\eps\rceil$ fronts of equal strength. If a front of its family comes in, it is not cut. We shall see that rarefaction fronts always have size at most $2\eps$.
+\item If the product of the strengths of two incoming physical fronts is below a threshold, which depends on $\eps$, the simplified solver is used. The physical fronts keep their strengths $\sigma$ and $k$, the signed strengths of two fronts of one family are added, and the error leaves as a nonphysical front. All nonphysical fronts have the same speed, which is fixed and larger than all other speeds near $\bar U$. The strength of a nonphysical front is the size of its jump in $U$. A physical front also keeps its signed strength $\sigma$ or $k$ when a nonphysical front crosses it. The threshold is so small that the total strength of the nonphysical fronts per period is at most $\eps$ at all times. This is the standard construction \cite{BressanBook}. Since the details depend on the conventions, we show in Lemma~\ref{lem:fronts} that such a threshold exists and depends only on $\eps$.
+\end{itemize}
+So nonphysical fronts never change the strength of a physical front. They change the state by at most $\eps$ and the speeds by at most $C\eps$. The strengths $A(U^\eps)$ and $K(U^\eps)$ count the physical fronts, and the wave measures of the function $U^\eps$ differ from them by at most $C\eps$ per period. We mention nonphysical fronts again only where their effect could add up in time. At each interaction and for each of the two families of sound waves there are only three cases: \emph{either} one or two fronts of the family come in and at most one goes out, \emph{or} none comes in, and one shock or one or several rarefaction fronts go out, \emph{or} no front of the family takes part.
+
+Fronts of different families cross each other many times on the circle. The next lemma counts such crossings.
+
+\begin{lemma}[Crossings]\label{lem:cross}
+Let $\mathcal F$ and $\mathcal G$ be two sets of fronts of a periodic front tracking solution on a time interval of length at most one. Each of them is closed under translations by the period, and with a front it contains the front of the same family that continues it after an interaction. An exception is allowed if a front of the set meets another front of its family: then the front that goes out need not belong to the set, and we say that the incoming front leaves the set. One of the two sets may also consist of the translates of one curve, with strength $1$. Fronts that arrive at the curve at an interaction point then count as one crossing, with the sum of their incoming strengths. Suppose that the fronts of $\mathcal G$ move relative to those of $\mathcal F$ in one direction, with speeds between $c$ and $C$. Let $F$ and $G$ be upper bounds for the strengths of $\mathcal F$ and $\mathcal G$ per period at each time, and let $L_F$ and $L_G$ be the sums of all decreases of strengths in interactions, per period. If two fronts of one set meet, the decrease is the sum of the incoming strengths minus the outgoing strength, if this is positive. If a front leaves the set, its whole strength is a decrease. Then the sum of $fg$ over all crossings of a front of $\mathcal F$ and one of $\mathcal G$, with incoming strengths $f$ and $g$, is per period at most
+\[
+(1+C)FG+2GL_F+2FL_G .
+\]
+\end{lemma}
+\begin{proof}
+Let $\omega$ be the function with period $1$ and $\omega(y)=y$ on $(0,1]$. Let the fronts of $\mathcal G$ move to the left relative to those of $\mathcal F$. Consider
+\[
+H(t)=\sum fg\,\omega(x_g-x_f)\in[0,FG],
+\]
+where the sum runs over one representative of each front modulo translations. The choice of the representatives does not matter, since $\omega$ is periodic. Between interactions $H$ decreases at most at the rate $CFG$. At a crossing $x_g-x_f$ passes an integer, and $\omega$ jumps from $0$ to $1$. So $H$ grows by the product of the strengths after the crossing. This product is at least $fg$ minus $f$ times the decrease of $g$ and minus $g$ times the decrease of $f$. A decrease of a strength in $\mathcal F$ lowers $H$ by at most $G$ times this decrease, and in the same way for $\mathcal G$. Increases of strengths and new fronts do not lower $H$. Add this up over the time interval and use $H\le FG$ at its end.
+\end{proof}
+
+\begin{lemma}[Interactions in unit time]\label{lem:unit}
+Let $U^\eps$ be a front tracking solution on a time interval of length at most one. Let $A,K$ be upper bounds for $A(U^\eps(t))$ and $K(U^\eps(t))$, and let $A+K$ be small. In one period the following holds, also up to any earlier time, with bounds $A,K$ that are valid up to this time.
+\begin{itemize}
+\item[(i)] The sum of $|k\beta|$ over all interactions of contacts with sound waves is at most $CKA$, and the sum of $|\sigma_1\sigma_2|$ over all interactions of two sound waves is at most $CA^2$.
+\item[(ii)] Compared with superposition, the interactions change the strengths of sound waves by at most $C(K+A^2)A$ in total, and those of contacts, including new contacts, by at most $CA^3$. Here and below an increase at an interaction is, for each family, the sum of the outgoing strengths minus the sum of the incoming ones, if this is positive. So the strengths of the sound waves at the beginning, the strengths of new sound waves when they are created and all increases of strengths have a sum of at most $CA$, and the sum over all contacts of their largest strengths is at most $K+CA^3$. The sum of all decreases of strengths is at most $CA$ for the sound waves and at most $CA^3$ for the contacts.
+\item[(iii)] Sound waves of one family of total strength at most $CA$ cross a given contact, a given line $m=\mathrm{const}$, or a given curve whose speed relative to this family has one sign and is between $c$ and $C$ in absolute value. Contacts of total strength at most $C(K+A^3)$ cross a given curve whose speed has one sign and is between $c$ and $C$ in absolute value.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Let $X_1$ be the sum of $|k\beta|$ in (i), $X_2$ the sum of $|\alpha\beta|$ over the interactions of $z$-waves with $w$-waves, and $X_3$ the sum of $|\beta_1\beta_2|$ over the interactions of two waves of one family. We prove the claims up to a time before which there are only finitely many interactions per period, with constants that do not depend on this time. So all sums are finite. By the next lemma there are only finitely many interactions in the whole time interval. Its proof uses the present lemma only up to such times. Let $N$ be the total change of the strengths of sound waves compared with superposition. By Lemma~\ref{lem:int}
+\begin{equation}\label{eq:gain}
+N\le C\bigl(X_1+A^2X_2+AX_3\bigr).
+\end{equation}
+The sum $L$ of all decreases of strengths of sound waves, including cancellation, is at most $A+2N$, because the total strength is at most $A$ at the beginning and grows by at most $N$ in total. A contact becomes weaker only when a sound wave crosses it. So the sum of the decreases for contacts is at most $CA^2X_1$. Lemma~\ref{lem:cross} gives
+\[
+X_1\le C\bigl(KA+KN+A^3X_1\bigr),\qquad X_2\le C(A^2+AN).
+\]
+For $X_3$ consider first a shock and a rarefaction. The sum of the strengths falls by at least $\min(|\beta_1|,|\beta_2|)$, and $|\beta_1\beta_2|$ is at most $A$ times this minimum. So these terms add up to at most $AL$. When two shocks merge, the sum $R$ of $\sigma^2$ over all shocks grows by at least $|\beta_1\beta_2|$, for small $A$. A decrease of the strength of a shock lowers $R$ by at most $2A$ times this decrease. Since $R\le A^2$, the terms with two shocks add up to at most $A^2+2AL$. Hence $X_3\le C(A^2+AN)$.
+
+Insert these bounds in \eqref{eq:gain}. For small $A+K$ the terms with $N$ and with $A^3X_1$ can be absorbed. This gives $N\le C(K+A^2)A$ and then (i). The contacts change by at most $C(A^2X_1+A^2X_2+AX_3)\le CA^3$, by Lemma~\ref{lem:int}. This proves (ii). For (iii) use Lemma~\ref{lem:cross} with a curve of strength $1$, and (ii) for the decreases.
+\end{proof}
+
+\begin{lemma}[Finitely many fronts, and the threshold]\label{lem:fronts}
+There is $\Delta_0>0$, and for every small $\eps>0$ there is $\lambda(\eps)>0$, such that the following holds for all thresholds $0<\lambda\le\lambda(\eps)$. Let $U^\eps$ be a front tracking solution on a time interval of length at most one, with data close to $\bar U$ and with the conventions above, and let $A(U^\eps(t))+K(U^\eps(t))\le\Delta\le\Delta_0$. Then in one period there are only finitely many interactions, every rarefaction front has size at most $2\eps$, and the largest strengths of all nonphysical fronts that ever exist have a sum of at most $\eps$.
+\end{lemma}
+\begin{proof}
+All numbers and sums are for one period. We consider the solution up to a time $r$ before which there are only finitely many interactions. The bounds below do not depend on $r$. We first assume that before $r$ all states are in the neighborhood of $\bar U$ in which the lemmas above hold, and that the sum for the nonphysical fronts in the lemma is at most $4\eps$.
+
+\emph{Finitely many interactions.} By Lemma~\ref{lem:unit}(i) the products of the strengths of two incoming physical fronts have a sum of at most $C\Delta^2$. So the exact solver is used at most $C\Delta^2/\lambda$ times. Only there new physical fronts start, at most $C/\eps$ each time. So the number of physical fronts is bounded. Two fronts of different families cross each other, with all translates, at most $C$ times in unit time. When two fronts of one family meet, one of them ends. So the number of interactions of physical fronts is bounded. Each of them starts at most one nonphysical front, which crosses each physical front, with all translates, at most $C$ times. Nonphysical fronts do not meet each other. So the number of interactions before $r$ has a bound that does not depend on $r$, and the interactions do not accumulate at any time.
+
+\emph{Size of rarefactions.} By Lemma~\ref{lem:int} a crossing with a contact $k$ changes the size of a rarefaction front at most by the factor $1+C|k|$, a crossing with a wave $\alpha$ of the other sound family at most by the factor $1+C\Delta^2|\alpha|$, and an encounter with a shock of its own family makes it smaller or ends it. (Here we follow the rarefaction, also if the front that goes out inherits its generation, as defined below, from the shock.) By Lemma~\ref{lem:unit}(iii) the product of these factors is at most $2$ for small $\Delta_0$.
+
+\emph{Generations.} Fronts that start from the data have generation $1$. A physical front keeps its generation as long as it exists. If two fronts of one family meet and one front of this family goes out, then the front with the smaller generation continues and the other one ends. If the generations are equal, we choose one of the two. A new physical front, that is, one of a family that does not come in, gets the larger one of the two incoming generations plus one. For $j\ge1$ let $\mathcal F_j$ be the set of the physical fronts of generation at least $j$, and let $X_j$ be the sum of the products of the two incoming strengths over all interactions of two physical fronts of which at least one is in $\mathcal F_j$. For $j\ge2$ let $P_j$ be the sum of all increases of strengths in $\mathcal F_j$. At an interaction the increase is, for each family, the sum of the outgoing strengths in $\mathcal F_j$ minus the sum of the incoming ones, if this is positive. So new fronts count with their strengths. Then $P_j\le CX_{j-1}$ by Lemma~\ref{lem:int}, and with the simplified solver nothing increases. At the beginning $\mathcal F_j$ is empty for $j\ge2$. So the strength of $\mathcal F_j$ at each time is at most $P_j$, and so is the sum of all decreases. Here a front of $\mathcal F_j$ that meets a front of its family with a generation below $j$ leaves $\mathcal F_j$, and its whole strength is a decrease.
+
+We claim that $X_j\le C\Delta P_j$ for $j\ge2$. For two fronts of different families use Lemma~\ref{lem:cross}, where $\mathcal F$ consists of the fronts of one family in $\mathcal F_j$ and $\mathcal G$ of all fronts of the other family. Here $F$ and $L_F$ are at most $P_j$, and $G$ and $L_G$ are at most $C\Delta$ by Lemma~\ref{lem:unit}(ii). If two fronts of one family meet and only one of them is in $\mathcal F_j$, this front leaves $\mathcal F_j$. So these products have a sum of at most $\Delta P_j$. Let both be in $\mathcal F_j$. If one is a shock and the other one a rarefaction, the total strength falls at least by the smaller strength, and the product is at most $\Delta$ times this decrease. For two shocks let $R$ be the sum of $\sigma^2$ over the shocks of the family in $\mathcal F_j$. It is zero at the beginning and at most $\Delta P_j$ at each time. As in the proof of Lemma~\ref{lem:unit}, $R$ grows at least by the product when two shocks merge, and a decrease of a strength lowers $R$ at most by $2\Delta$ times this decrease. So these products have a sum of at most $3\Delta P_j$. This proves the claim. Hence $X_j\le C\Delta X_{j-1}$ for $j\ge2$, and $X_1\le C\Delta^2$. For small $\Delta_0$ we get $X_j\le2^{-j}$, \emph{for every threshold}.
+
+\emph{Fronts of low generation.} Let $N_j$ be the number of fronts of generation at most $j$ that ever exist. The data have at most $C/\eps$ jumps with a total strength of at most $C\Delta$, and a rarefaction of strength $b$ is cut into at most $1+b/\eps$ fronts. So $N_1\le C/\eps$. A front of generation $j+1$ starts at an interaction of two fronts of generation at most $j$. There are at most $C(N_j^2+N_j)$ such interactions, and at most $C/\eps$ fronts start at each of them. So $N_{j+1}\le N_j+C(N_j^2+N_j)/\eps$, and $N_j$ is at most a number that depends only on $\eps$ and $j$.
+
+\emph{Nonphysical fronts.} If the simplified solver is used for two physical fronts with strengths whose product is $\pi$, a nonphysical front of strength at most $C\pi$ starts, and $\pi\le\lambda$. When a nonphysical front crosses a physical front of strength $a$, its strength grows at most by the factor $1+Ca$. Indeed, the state on one side of a wave of strength $a$ is a smooth function of the state on the other side, and for $a=0$ this function is the identity. By Lemma~\ref{lem:unit}(iii) the product of these factors is at most $2$. So the sum for the nonphysical fronts is at most $C$ times the sum of these $\pi$. The interactions with at least one front of generation larger than $j$ contribute at most $X_{j+1}$, and there are at most $C(N_j^2+N_j)$ others. This gives the bound
+\[
+C\,2^{-j}+C(N_j^2+N_j)\lambda .
+\]
+Choose first $j$ such that the first term is at most $\frac14\eps$, and then $\lambda(\eps)$ such that the second one is at most $\frac14\eps$ for $\lambda\le\lambda(\eps)$.
+
+\emph{The two assumptions.} So the sum for the nonphysical fronts is in fact at most $\frac12\eps$. Take a line $m=\mathrm{const}$ that contains no contact and no interaction point. On this line the state changes only by the fronts that cross it. The states on the other lines are one-sided limits of these. For the physical fronts this change is at most $C\Delta$ by Lemma~\ref{lem:unit}(iii). Each nonphysical front crosses the line and its translates at most $C$ times, so these fronts change the state by at most $C\eps$. If several interactions take place at one time, we take them one after the other. One interaction changes the sum at most by the factor $2$ or by $C\lambda\le\eps$, and the states at most by $C(\Delta+\eps)$. So neither of the two assumptions can be the first to fail, if $\Delta_0$ and $\eps$ are small.
+\end{proof}
+In particular, on the time intervals and under the bounds that we use, a front tracking solution exists on the whole time interval, with only finitely many fronts and interactions per period.
+
+\emph{Sampled data.} Let $U$ be periodic and close to $\bar U$, with total variation at most one per period, and let $\eps>0$. Take at most $C/\eps$ points $m_1<\dots<m_R$ in one period, with distances at most $\eps$, such that in each open interval between neighboring points the waves of $U$ of all families have strength at most $\eps$ together. Such points exist. Go from left to right, and take the next point as far away as the two conditions allow. Then each interval $(m_i,m_{i+1}]$, except possibly the last one, has length $\eps$ or contains waves of strength at least $\eps$. On each of these intervals replace $U$ by its value at a point of continuity in the open interval $(m_i,m_{i+1})$. We call the result $U^\eps$ sampled data for $U$. Its
+fronts start at the points $m_i$, and $|U^\eps-U|\le C\eps$ away from these points.
+
+\begin{lemma}[Restart]\label{lem:restart}
+Let $\mu_w^\eps,\mu_z^\eps,\mu_c^\eps$ be the wave measures of sampled data $U^\eps$ for $U$.
+\begin{itemize}
+\item[(i)] For every interval $J$ whose ends are not among the $m_i$
+\begin{equation}\label{eq:sample}
+|\mu_w^\eps(J)-\mu_w(J)|\le C\eps,\qquad|\mu_w^\eps|(J)\le|\mu_w|(J)+C\eps,
+\end{equation}
+and the second bound also holds for the positive and the negative parts. The same is true for $\mu_z$ and $\mu_c$.
+\item[(ii)] For a nonnegative measure $\mathsf V$ and $B>0$ let $\CC_B(\mathsf V)$ be the supremum of $\sum_j\mathsf V(I_j)^3$ over disjoint intervals with $\mathsf V(I_j)\ge B|I_j|$. Then $\limsup_{\eps\to0}\CC_B(|\mu_w^\eps|)\le\CC_{B/2}(|\mu_w|)$, and the same holds for $\mu_z$ and for the positive and the negative parts.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(i) The strengths of $U^\eps$ at $m_i$ come from the Riemann problem between the values of $U$ at two points on both sides of $m_i$. Between these two points $U$ has a possible jump at $m_i$ and other waves of strength at most $2\eps$. For a jump $[U]$ of size at most $C\eps$ the wave strengths are $\frac12([u]\pm\mathsf c^{-1}[p])$ and $[S]$ up to $C\eps|[U]|$, and adding such a jump to a given one adds its strengths up to $C\eps$ times the total strength. So the strengths at $m_i$ differ
+from the values of the wave measures between the two points by at most $C\eps$ times the total strength there. Sum over the $m_i$ in $J$. At the ends of $J$ a part of an interval with waves of strength at most $\eps$ is counted wrongly.
+
+(ii) Let $I_j$ be disjoint with $q_j=|\mu_w^\eps|(I_j)\ge B|I_j|$. Fix $\eta>0$. The $q_j^3$ with $q_j\le\eta$ add up to at most $\eta^2|\mu_w^\eps|(\T)$. Let $\eps$ be small compared with $\eta$ and consider the others. The measure $\mu_w^\eps$ lives on the points $m_i$. So we can move the ends of the $I_j$ by arbitrarily little to disjoint intervals $I_j'$ that contain the same points $m_i$ and have no end among them. By (i), $|\mu_w|(I_j')\ge q_j-C\eps\ge\frac B2|I_j'|$. Hence the sum of these $q_j^3$ is at most
+$\CC_{B/2}(|\mu_w|)$ plus an error that vanishes with $\eps$. Let $\eps\to0$ and then $\eta\to0$.
+\end{proof}
+
+\begin{lemma}[Balance over a period]\label{lem:balance}
+$|\mu_w(\T)|+|\mu_z(\T)|\le C(K(U)+A(U)^2)A(U)$. So in each family the strength of shocks and compressions differs from the strength of rarefactions by at most this amount.
+\end{lemma}
+\begin{proof}
+Since $u$ is periodic, $\mu_w(\T)+\mu_z(\T)=0$. By \eqref{eq:curves}, $\mu_w(\T)-\mu_z(\T)$ is the integral of $\mathsf c(p,S)^{-1}\dd p$ over the period, up to $C\sum|\sigma|^3\le CA^3$ from the shocks. Here a jump of $p$ counts with the jump of $\phi(\cdot,S)$ for the entropy $S$ on the left side of the sound wave to which it belongs. Let $S_0$ be a value of $S$. The integral of $\mathsf c(p,S_0)^{-1}\dd p$ vanishes, because $p$ is periodic, and $|S-S_0|\le C(K+A^3)$. So the integral is at most $C(K+A^3)A$.
+\end{proof}
+
+\subsection{The entropy budget}
+Let $\mathcal E(t)=\int_\T S(t,m)\dd m$, and let $\Sigma(t)$ be the sum of $|\sigma|^3$ over all shocks of $U(t)$ in one period.
+
+\begin{lemma}[Entropy budget]\label{lem:budget}
+Let $U$ be a solution with $|U(0)-\bar U|\le\delta$, as long as it exists. Then $\mathcal E$ is nondecreasing, $\mathcal E(t)-\mathcal E(0)\le C\delta^2$, and $\int_{t}^{t'}\Sigma(r)\dd r\le C(\mathcal E(t')-\mathcal E(t))$. Moreover $\mathcal E(t')-\mathcal E(t)\le C\bigl(A(U(t))+K(U(t))\bigr)^2$ for $t<t'$. Let $t'-t\le1$. If $U^\eps$ are front tracking solutions on $[t,t']$ whose data converge to $U(t)$ in $L^1$ and have a variation of at most $C\delta_1$, as in the local theory above, and $\Sigma^\eps$ is the sum for $U^\eps$, then
+\[
+\limsup_{\eps\to0}\int_t^{t'}\Sigma^\eps(r)\dd r\le C\bigl(\mathcal E(t')-\mathcal E(t)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Since $e$ is convex and $\partial_Se>0$, the entropy is a concave function of the conserved quantities $q$. Their means $\bar q$ over a period do not depend on time. By Jensen's inequality $\mathcal E(t)\le S(\bar q)$, and by Taylor's formula $\mathcal E(0)\ge S(\bar q)-C\delta^2$. In the same way $\mathcal E(t)\ge S(\bar q)-C(A(U(t))+K(U(t)))^2$, because $q(t,\cdot)$ differs from its mean $\bar q$ by at most its variation. A shock with speed $\dot x$ changes the integral of $S$ at the rate $-\dot x[S]$. This is positive for both families,
+because the entropy behind the shock is larger, and it is at least $c|\sigma|^3$. In a front tracking solution contacts do not move, $S$ does not jump at rarefaction fronts, and at nonphysical fronts the jumps of $S$ add up to at most $C\eps$. So $\int_t^{t'}\Sigma^\eps\le C(\mathcal E^\eps(t')-\mathcal E^\eps(t))+C\eps$, and $U^\eps\to U$ in $L^1$ gives the last claim. For $U$ itself, the chain rule for functions of bounded variation shows that the measure $\partial_tS$ is
+concentrated on the shocks, with the density just computed \cite{BressanBook,Dafermos}. (Outside of the jump set the Euler equations and the chain rule for functions of bounded variation give $\partial_tS=0$, and contacts do not move.)
+\end{proof}
+
+\section{Strips of characteristics}\label{sec:strip}
+
+A strip is the region between two backward characteristics of one family. We estimate how its width changes. This shows how rarefactions decay, also in small parts of the period, and how compressions collapse. We write the section for $w$-waves. For $z$-waves replace $m$ by $-m$ and $u$ by $-u$. This maps solutions to solutions, exchanges the two families and keeps the signs of the numbers $\sigma=[u]$. In an approximation it also reverses the speed of the nonphysical fronts. This does no harm, because we only use that this speed is different from all other speeds near $\bar U$, that physical fronts keep their strengths when nonphysical fronts cross them, and that the total strength of the nonphysical fronts is at most $\eps$.
+
+A \emph{run} is a periodic front tracking solution $U^\eps$ on a time interval of length at most one, with the conventions of Section~\ref{sec:setup}. Let $A$ and $K$ be upper bounds for the strengths of sound waves and of contacts per period, for all solutions in this section, exact (at almost every time) and approximate. In the applications we start runs only at times at which the bounds for the exact solution hold, and Lemma~\ref{lem:unit} gives them for the runs, with larger constants. We assume that $A+K$ is small and put $\bar\kappa=K+A^2$. As before, $\sigma$ is the jump of $u$, with $\sigma>0$ for rarefactions and $\sigma<0$ for shocks. We recall that at each interaction either $w$-fronts come in and at most one
+$w$-front goes out, or none comes in and one $w$-shock or one or several $w$-rarefaction fronts go out, or no $w$-front takes part.
+
+\subsection{Backward characteristics}
+
+\begin{lemma}\label{lem:backward}
+Consider a run on $[s,t_1]$, and let $y_1$ be a point that is not on a front at time $t_1$. There is a Lipschitz curve $y:[s,t_1]\to\R$ with $y(t_1)=y_1$ and the following properties.
+\begin{itemize}
+\item[(i)] For all but finitely many $t$ either $\dot y=\mathsf c$ at the state at $y$, or $y$ is on a $w$-rarefaction front. In the second case it runs along this front and is assigned to its left or right side, and $\dot y=\mathsf c+O(\eps)$ for the state on this side.
+\item[(ii)] No $w$-front crosses $y$, and $y$ can touch a $w$-shock only at an interaction point. If $w$-fronts come in at an interaction point on $y$, then all $w$-fronts that come in or go out there are on the same side of $y$.
+\item[(iii)] Curves with different end points keep their order. If two of them are on the same $w$-front, then it cannot happen that the left one is on its right side and the right one on its left side. The curve from $y_1+1$ is the curve from $y_1$ shifted by $1$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Follow $\dot y=\mathsf c$ backward. At a $w$-shock $\mathsf c_{\mathrm{left}}>\dot x>\mathsf c_{\mathrm{right}}$. So the distance to it grows backward in time, on both sides, and the curve does not run into it. At a $w$-rarefaction front $\mathsf c_{\mathrm{left}}<\dot x<\mathsf c_{\mathrm{right}}$. If the curve meets such a front, it follows the front backward and is assigned to the side from which it came. When $z$-fronts, contacts or nonphysical fronts cross the curve, only its speed changes.
+
+It remains to continue the curve through an interaction point $X$ at which $w$-fronts come in or go out. Suppose first that $w$-fronts come in. If one $w$-front goes out, the curve arrives at $X$ on one side of it. If none goes out, we choose the left side. In both cases the curve continues on this side of all $w$-fronts that come in, along the outermost one if that is a rarefaction front, and as a characteristic if it is a shock. Now suppose that no $w$-front comes in. Then exactly one characteristic comes in at $X$,
+because the fronts that come in have speeds different from $\mathsf c$. The curve continues along it. This proves (i) and (ii). There are finitely many fronts and interactions.
+
+The curve is determined by $y_1$, which gives the last claim in (iii). For the order follow two curves backward, and consider their first meeting in backward time, if any. Suppose first that this is not an interaction point. At most one front passes through this point. So close to it the two curves are in one state or in the two states next to this front. In one state they are parallel. If a front of another family crosses one of them before the other, their distance changes in the meantime by a factor between two positive constants. In the two states next to a $w$-shock their distance grows backward. So they can meet only on a $w$-rarefaction front, and then they stay on their sides of it. At an interaction
+point $X$ at which $w$-fronts come in, the sides are passed on from the front that goes out to the fronts that come in, or both curves take the left side. If no $w$-front comes in at $X$, the two curves coincide before $X$. So the order is kept.
+\end{proof}
+The same construction starts from a point on a front, if we choose one of its sides, and from an interaction point, to the left or to the right of all $w$-fronts that come in there. If two end points are at the same place, we order them by their sides, the left side first. With this order (iii) also holds for these curves, by the same proof.
+
+Let $y_-,y_+$ be two such curves whose end points satisfy $y_-\le y_+\le y_-+1$ in this order, that is, also with respect to the sides. For a strip over a full period we take $y_+=y_-+1$ with the same side at both ends. Then it contains exactly one translate of each $w$-front. Let $P=\{y_-(t)\le m\le y_+(t)\}$ be the \emph{strip} between the two curves. By Lemma~\ref{lem:backward} its width is at most one at all times. This is where we use the period. A $w$-front belongs to $P$ if it is between the two curves, where on the boundary the side decides: the front belongs to $P$ if and only if it is to the right of $y_-$ and to the left of $y_+$. So no $w$-front enters or leaves $P$. If two strips have a boundary curve in common, a front on this curve belongs to at most one of them, and to exactly one if it belongs to their union. We call strips of one family \emph{disjoint} if they and all their translates by integers have disjoint interiors at each time and no front of their family in common.
+
+For the $w$-fronts in $P$ at time $t$ let $n(t)=\sum\sigma$ be the net strength, positive for net rarefaction, and let $V_w(t)=\sum|\sigma|$. Let $V_z(t)$ be the strength of the $z$-fronts in $P$ at time $t$, and $V=V_w+V_z$. Then $V\le CA$. At the final time $t_1$ we take the limits of these numbers from the left. So the fronts that come in at an interaction at the time $t_1$ count, and this interaction does not belong to the strip.
+
+\subsection{Sources}
+For an interaction point $X$ let $q(X)=\bigl|\sum\sigma_{\mathrm{out}}-\sum\sigma_{\mathrm{in}}\bigr|$, where the sums run over the $w$-fronts that go out and come in at $X$. By Lemma~\ref{lem:int}
+\begin{equation}\label{eq:charge}
+\begin{aligned}
+q(X)&\le C|k\beta|&&\text{if a sound wave $\beta$ of any family meets a contact $k$,}\\
+q(X)&\le C|\sigma_1\sigma_2|\bigl(|\sigma_1|+|\sigma_2|\bigr)&&\text{if two sound waves $\sigma_1,\sigma_2$ of any families meet,}
+\end{aligned}
+\end{equation}
+and $q(X)=0$ if the simplified solver is used or a nonphysical front is involved. By Lemma~\ref{lem:unit}(ii) the sum of $q(X)$ over all interactions of a run in one period is at most $C\bar\kappa A$.
+
+A $z$-wave that meets a contact can create a large fan of $w$-rarefaction fronts at one point, and many strips may start in this fan. So we charge each strip only for its own fronts. For a strip $P$ let $q_P(X)$ be defined as $q(X)$, but with the sums only over the $w$-fronts that belong to $P$. The \emph{sources} of $P$ are
+\[
+\mathcal S(P)=\sum_Xq_P(X),
+\]
+where $X$ runs over the interaction points in $P$, including its boundary, before the final time of $P$. An interaction at the final time does not belong to the strip, and we put $q_P(X)=0$ there. The next lemma is about interaction points $X$ before the final time.
+
+\begin{lemma}[Sources]\label{lem:charge}
+\begin{itemize}
+\item[(i)] For $t'<t$
+\begin{equation}\label{eq:H2}
+|n(t)-n(t')|\le\mathcal S(P),\qquad V_w(t)\le V_w(t')+\mathcal S(P).
+\end{equation}
+\item[(ii)] If $w$-fronts come in at $X$, then either all $w$-fronts at $X$ belong to $P$ and $q_P(X)=q(X)$, or none does and $q_P(X)=0$.
+\item[(iii)] If the strips $P_1,P_2,\dots$ of a run are disjoint, then $\sum_j\sum_{k\in\mathbb Z}q_{P_j}(X+k)\le q(X)$ for every $X$, where $X+k$ is the translate of $X$. So $\sum_j\mathcal S(P_j)\le C\bar\kappa A$. If a strip $P$ is divided into strips $P_j$ by further curves, then $\sum_j\mathcal S(P_j)=\mathcal S(P)$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(ii) is Lemma~\ref{lem:backward}(ii). (i) The numbers $n$ and $V_w$ change only at interactions. At $X$ the first one changes by at most $q_P(X)$. All $w$-fronts that go out at $X$ have the same sign, because there is only one of them or they are parts of one rarefaction. So the sum of $|\sigma_{\mathrm{out}}|$ over the fronts of $P$ is equal to $|\sum\sigma_{\mathrm{out}}|$, and this is at most $\sum|\sigma_{\mathrm{in}}|+q_P(X)$. (iii) By periodicity we may count the translates of the strips at the one point $X$. If $w$-fronts come in at $X$, then by (ii) at most one of these
+strips has a charge there. If none comes in, then $q_{P_j}(X)$ is the total strength of those fronts of the fan that belong to $P_j$. Each front belongs to at most one of the strips, and in a division of $P$ each front of $P$ belongs to exactly one of them.
+\end{proof}
+
+\subsection{The width of a strip}
+Let $\mathsf c_+$ be the largest value of $\mathsf c$ in one fixed neighborhood of $\bar U$ that contains the states of all runs. We measure the width by
+\[
+D(t)=\int_{y_-(t)}^{y_+(t)}\Bigl(\frac{\mathsf c_+}{\mathsf c(p,S)}\Bigr)^{1/2}\dd m,\qquad\text{so that}\qquad y_+-y_-\le D\le C(y_+-y_-).
+\]
+The weight corresponds to the integrating factor that Lax \cite{Lax} used for derivatives along characteristics. With it the waves of the other family do not contribute to the change of the width at first order. Contacts do contribute at first order. But a contact stays in the strip only for a time of the order of the width, and this is enough.
+
+\begin{lemma}[Width]\label{lem:width}
+Let $P$ be a strip of a run on $[s,t_1]$, let $K_P(t)$ be the strength of the contacts in $P$ at time $t$, and let $D^*=\sup D$, $V_w^*=\sup V_w$. There are $\theta(t)\in[c,C]$ such that for almost every $t$
+\begin{equation}\label{eq:H1}
+|D'(t)-\theta(t)n(t)|\le C\bigl(A\,V_z(t)+K_P(t)+A^2V_w(t)+\eps\bigr),\qquad\int_s^{t_1}(A\,V_z+K_P)\dd t\le C\bar\kappa\,D^* .
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:back-width}
+D^*\le2D(t_1)+C(t_1-s)(V_w^*+\eps).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $\varphi=\mathsf c^{1/2}$. Then
+\[
+\mathsf c_+^{-1/2}D'=\frac{\dot y_+}{\mathsf c(y_+)^{1/2}}-\frac{\dot y_-}{\mathsf c(y_-)^{1/2}}-\sum_f\dot x_f\bigl[\mathsf c^{-1/2}\bigr]_f=\sum_f\Bigl([\varphi]_f-\dot x_f\bigl[\mathsf c^{-1/2}\bigr]_f\Bigr)+O(\eps),
+\]
+where $f$ runs over all fronts in $P$, and the state at $y_\pm$ is the one on the side to which the curve is assigned. A contact has $\dot x_f=0$ and contributes $[\varphi]=O(|k|)$. For a sound front let $\mathsf c_l,\mathsf c_r$ be the values of $\mathsf c$ on its two sides. Since $[\mathsf c^{-1/2}]=-(\mathsf c_l\mathsf c_r)^{-1/2}[\varphi]$, it contributes
+\[
+[\varphi]\Bigl(1+\frac{\dot x_f}{(\mathsf c_l\mathsf c_r)^{1/2}}\Bigr).
+\]
+The speed is $\pm\frac12(\mathsf c_l+\mathsf c_r)+O(\sigma^2+\eps)=\pm(\mathsf c_l\mathsf c_r)^{1/2}+O(\sigma^2+\eps)$. So a $z$-front contributes $O(|\sigma|^3+\eps|\sigma|)$, and a $w$-front contributes $2[\varphi]+O(|\sigma|^3+\eps|\sigma|)$. The nonphysical fronts contribute $O(\eps)$ in total. Since $|\sigma|\le A$,
+\[
+\mathsf c_+^{-1/2}D'=\sum_{w\text{-fronts}}2[\varphi]+O\bigl(K_P+A^2V_z+A^2V_w+\eps\bigr).
+\]
+Write $\varphi=g(\phi,S)$ with $\partial_\phi g\ge c>0$. Let $\phi_0,S_0$ be the values at $y_-$. By \eqref{eq:curves}, at a $w$-front in $P$ the value of $\phi$ on the left differs from $\phi_0$ plus the sum of the $\sigma$ of the $w$-fronts to the left of it by at most $C(V_z+K_P+A^2V_w+\eps)$, and $S$ differs from $S_0$ by at most $C(K_P+A^2V+\eps)$. At the front itself $[\phi]=\sigma+O(|\sigma|^3)$ and $[S]=O(|\sigma|^3)$. So
+\[
+\sum_{w\text{-fronts}}[\varphi]=g(\phi_0+n,S_0)-g(\phi_0,S_0)+O\bigl((V_z+K_P+A^2V+\eps)V_w+A^2V_w\bigr).
+\]
+As $V_w\le CA$, this proves the first bound in \eqref{eq:H1}.
+
+For the second one let $Z(t)=\sum|\sigma|(x-y_-(t))$, where the sum runs over the $z$-fronts in $P$ and $x$ is their position. These fronts move to the left relative to $y_-$ with a speed of at least $c$. So $Z$ decreases at least at the rate $cV_z$, except for upward jumps. These are at most $CD^*$ times the strength that enters $P$ through $y_+$ or is gained in interactions in $P$. During a run both are at most $CA$, by Lemma~\ref{lem:unit}(iii) and (ii). Also $Z(s)\le CAD^*$. Hence $\int V_z\dd t\le CAD^*$. For the contacts the
+same argument gives $\int K_P\dd t\le C\bar\kappa D^*$, because by Lemma~\ref{lem:unit}(ii) the largest strengths of all contacts of a run add up to at most $C\bar\kappa$ per period, and each contact enters $P$ a bounded number of times.
+
+Integrate \eqref{eq:H1}, with $|n|\le V_w^*$. For small $\bar\kappa$ the term $C\bar\kappa D^*$ is at most $\frac12D^*$. This gives \eqref{eq:back-width}.
+\end{proof}
+
+\subsection{Passage to the exact solution}
+
+The error $\eps$ in \eqref{eq:H1} is an error \emph{per strip}. It cannot be avoided for a fixed approximation. A single rarefaction front between two shocks that approach it has the strength $\eps$ and lies in a strip of width almost $0$, without any source. The number of such strips is not bounded as $\eps\to0$. So we fix finitely many strips first and then let $\eps\to0$. For long times we also restart the approximation from the exact solution. This needs some care, because the
+strips of one run determine where the strips of the run before have to end.
+
+Let $U$ be an exact solution, that is, a trajectory of the standard Riemann semigroup, with the wave measures from Section~\ref{sec:setup}.
+
+\emph{Good times.} We only use countably many starting times $\tau$, see Remark~\ref{rem:times}. For each of them we fix once and for all a sequence $\eps\to0$ and runs $U^\eps$ on $[\tau,\tau+1]$ that start from the data in Lemma~\ref{lem:restart}. Then $U^\eps(t)\to U(t)$ in $L^1$ for every $t$. All functions of bounded variation are represented by their one-sided limits. For $j=1,2,\dots$ let $S_j$ be a step function with $|S(\tau,\cdot)-S_j|\le1/j$, and let $\mathcal N$ be the countable set of all their jump points. For $m\in\mathcal N$ let $\Lambda^\eps_m$ be the measure on $[\tau,\tau+1]$ that counts the strength
+of the sound fronts passing $m$. Fronts that arrive at $m$ at an interaction point count with the sum of their incoming strengths. Let $\Lambda_*^\eps$ be the measure in time that records all changes of the sound strengths. At an interaction it has the mass $\sum_f|a_f^{\mathrm{out}}-a_f^{\mathrm{in}}|$, where $f$ runs over the two sound families and $a_f^{\mathrm{in}},a_f^{\mathrm{out}}$ are the sums of $|\sigma|$ over the incoming and the outgoing fronts of the family $f$. So creation, cancellation and an exchange between the families all count. We take one period. By Lemma~\ref{lem:unit} and its proof all these measures have mass at most $CA$. By a diagonal argument we choose the sequence such that $\Lambda^\eps_*$ and all $\Lambda^\eps_m$, $m\in\mathcal N$, converge weakly. We call $t\in(\tau,\tau+1)$ \emph{good for $\tau$} if none of the limits has an atom at $t$, if $t$ is not an interaction time of one of the runs $U^\eps$, and if each jump of $U(t)$ is a single shock or a single
+contact. Almost every $t$ is good for $\tau$. For the atoms and the interaction times this is clear. For the jumps it follows from the structure of functions of bounded variation \cite{AFP}. As a function of $(t,m)$, $U$ has one-sided traces at all points of its jump set outside a set of length zero, and they satisfy the Rankine--Hugoniot conditions and the entropy inequality. For small jumps this means a single shock or a single contact. A set of length zero meets the line of time $t$ only for a null set of times $t$. For almost every $t$ all jumps of $U(t)$ lie on the jump set, and the traces there are the one-sided limits of $U(t)$. In particular $\mu_w(t)$ and $\mu_z(t)$ have no positive atoms at good times.
+
+Let $t$ be good for $\tau$. For each pair $(\tau,t)$ that we use we fix a subsequence for which $U^\eps(t)\to U(t)$ at almost every $m$. We call $m$ a \emph{good point} for this pair if the convergence holds at $m$, if $m\notin\mathcal N$, if $U(t)$ is continuous at $m$, and if no $U^\eps(t)$ has a front at $m$. Almost every point is good.
+
+\begin{lemma}[Limits]\label{lem:limits}
+Let $t$ be good for $\tau$. For every interval $J$ of length at most one whose ends are good points
+\begin{align*}
+|\mu_w^\eps(t,J)-\mu_w(t,J)|&\le CA^2\,V^\eps(t,J)+o(1),\\
+V_w(t,J)&\le V_w^\eps(t,J)+CA^2\,V^\eps(t,J)+o(1)
+\end{align*}
+as $\eps\to0$. Here $V_w(t,J)=|\mu_w(t)|(J)$ and $V=V_w+V_z$, and $\mu_w^\eps,V_w^\eps,V^\eps$ belong to $U^\eps$. (A nonphysical front may count here with the waves of its Riemann problem, or not at all. This changes these numbers by at most $C\eps$.) The same holds for the $z$-waves.
+\end{lemma}
+\begin{proof}
+We first show
+\begin{equation}\label{eq:prelim}
+|\mu_w^\eps(t,J)-\mu_w(t,J)|\le CA^2\bigl(V^\eps(t,J)+V(t,J)\bigr)+o(1).
+\end{equation}
+The sum of all $\sigma$ in $J$ is the difference of the values of $u^\eps$ at the ends of $J$, up to $C\eps$, and this converges to the difference for $u$. By \eqref{eq:curves} the difference of the two families is
+\[
+\sum_w\sigma-\sum_z\sigma=\int_J\mathsf c(p^\eps,S^\eps)^{-1}\dd p^\eps+O\bigl(A^2V^\eps(t,J)+\eps\bigr),
+\]
+where a jump of $p$ counts with $[\phi]$ at the entropy on its left side, and the error comes from the terms $|\sigma|^3$ at shocks and from the nonphysical fronts. The same holds for $U$ with $V(t,J)$ and without $\eps$. Next we show that $|S^\eps(t,m)-S^\eps(\tau,m)|\le C(A^3+\eps)$ for both one-sided limits at every $m$. The function $S^\eps(t,\cdot)-S^\eps(\tau,\cdot)$ has variation at most $C(A^3+\eps)$ per period. Indeed, contacts do not move, and by Lemma~\ref{lem:unit}(ii) they change by at most $CA^3$ in total. The jumps of the entropy at the shocks at the times $\tau$ and $t$ add up to at most $CA^3$, and those at nonphysical fronts to at most $C\eps$. The mean of this function has at most the absolute value $C(A^3+\eps)$, because the integral of $S^\eps$ over a period changes only at the rate $\sum|\dot x_f||[S]_f|$ over the shocks and the nonphysical fronts. This argument compares the two times directly. So we do not need a bound for the total strength of all nonphysical fronts that pass a given point $m$. In the limit $|S(t,m)-S(\tau,m)|\le CA^3$. Also $S^\eps(\tau,\cdot)\to S(\tau,\cdot)$ uniformly, again for both one-sided limits at each point, by the construction of the sampled data. So for each fixed $j$ we may replace the entropy by $S_j$ in both integrals, at the
+cost of $C(A^3+1/j+o(1))(V^\eps+V)(t,J)$.
+
+Let $m_1',\dots,m_L'$ be the jump points of $S_j$. Between two of them the integral of $\mathsf c(p^\eps,S_j)^{-1}\dd p^\eps$ is the difference of the values of $\phi(p^\eps,S_j)$ at the ends. So the integral over $J$ without the open intervals $I_l=(m_l'-\varrho,m_l'+\varrho)$ converges to the one for $U$, for almost every $\varrho>0$, because the ends of $I_l$ are then good points. It remains to show that the intervals $I_l$ contribute little. Consider the sound fronts of one family that are in
+$I_l$ at time $t$. The speeds of the family are bounded away from zero and have one sign. We follow the fronts that move toward $m_l'$ forward in time, each one until it arrives at $m_l'$, and with a front also the one that continues it after an interaction. They all arrive within a time $C\varrho$ or are cancelled before. Let $G$ be the total strength of those that have not yet arrived. If such fronts take part in an interaction, then $G$ falls there at most by the sum of all incoming strengths of the family minus the outgoing one, also if some of the incoming fronts were not followed. $\Lambda_*^\eps$ records this amount. So the strength at time $t$ is at most the strength that arrives at $m_l'$ plus the mass of $\Lambda_*^\eps$ during this time. The fronts that move away from $m_l'$ are followed backward, each one until it leaves $m_l'$, and with a front all fronts of the family that come in where it starts. Their total strength falls, backward in time, at most by the sum of the outgoing strengths of the family minus the sum of the incoming ones. If none comes in, this is all of the outgoing strength. Again $\Lambda_*^\eps$ records this amount, also for an interaction on the line $m=m_l'$. Hence
+\[
+V^\eps(t,I_l)\le C\bigl(\Lambda^\eps_{m_l'}+\Lambda^\eps_*\bigr)\bigl([t-C\varrho,t+C\varrho]\bigr)+C\eps.
+\]
+Let $\eps\to0$ and then $\varrho\to0$. As $t$ is good, the right side tends to $0$. By lower semicontinuity the variation of $p(t)$ on $I_l$ also tends to $0$ with $\varrho$. Finally let $j\to\infty$. This proves \eqref{eq:prelim}, and in the same way its analogue for $z$.
+
+The number $V_w(t,J)$ is the supremum of $\sum_i|\mu_w(t,J_i)|$ over finitely many disjoint subintervals with good end points. For a given error fix such a finite family first, and then use \eqref{eq:prelim} for its members as $\eps\to0$. This gives $V_w(t,J)\le V_w^\eps(t,J)+CA^2(V^\eps+V)(t,J)+o(1)$, and the same for $z$. The sum of the two gives $V(t,J)\le2V^\eps(t,J)+o(1)$, since $A$ is small. Insert this in both bounds.
+\end{proof}
+
+\emph{Composite strips.} Let $t_0<t_1<\dots<t_M$ be such that $t_i$ is good for $t_{i-1}$, and put $a=t_M-t_0$. We have $t_i-t_{i-1}<1$, so $a<M$. Let $J$ be an interval of length at most one with good end points at time $t_M$. At the time $t_i$ a good point is one for the pair $(t_{i-1},t_i)$, and $\eps_i$ is always taken from the subsequence that belongs to this pair. Choose numbers $\eps_M,\eps_{M-1},\dots,\eps_1$ in this order. Take the run with $\eps=\eps_M$ on $[t_{M-1},t_M]$ and its strip that ends in $J$. Let $y_\pm$ be the ends of this strip at time $t_{M-1}$. Replace them by good points $\hat y_\pm$ near them, by the rule below. Then take the run
+with $\eps=\eps_{M-1}$ on $[t_{M-2},t_{M-1}]$ and its strip that ends in $[\hat y_-,\hat y_+]$, and so on. The union $P$ of these strips is a \emph{composite strip} over $[t_0,t_M]$ that ends in $J$. The quantities $D,n,V_w,V_z$ are defined as before at all times except the $t_i$, and we write $t_i-$ and $t_i+$ for the limits from both sides. We put $n(t_0)=n(t_0+)$ and $n(t_M)=n(t_M-)$, and the same for $D$.
+
+\emph{The rule for $\hat y$.} Let $y$ be one of the ends, and consider the data of the later run at this time. If they do not jump at $y$, let $\hat y$ be a good point near $y$. If they jump at $y$, let $\hat y$ be a good point near $y$ on its right side. (For $z$-strips the reflection of $m$ turns this into the left side.) In both cases take it so close that the data do not jump between $y$ and $\hat y$, except at $y$. The point $\hat y$ is never one of the sampling points $m_l$ of the data. We do this for finitely many curves at once. Curves that are at the same point get the same $\hat y$, translates by $1$ are treated alike, and the order is kept. So the width of a composite strip is at most one. At the time $t_0$ there is no run before. There we choose $\hat y$ by the same rule among the points of continuity of $U(t_0)$ that are not sampling points.
+
+\begin{proposition}[Finite families]\label{prop:finite}
+Let $t_0<\dots<t_M$ be as above, let $J_1,\dots,J_N$ be disjoint intervals in one period with good end points at time $t_M$, and let $\eta'>0$. One can choose $\eps_M,\dots,\eps_1$ such that the composite strips $P_1,\dots,P_N$ that end in these intervals are disjoint in each run and satisfy the following.
+\begin{itemize}
+\item[(i)] In each run \eqref{eq:H2} and \eqref{eq:H1} hold with $\eta'$ in place of $\eps$.
+\item[(ii)] At each $t_i$ with $1\le i<M$, $D$ jumps by at most $\eta'$, $n$ jumps by at most $CA^2V(t_i-,P_j)+\eta'$, and $V_w$ increases at most by this amount.
+\item[(iii)] $|n(t_M)-\mu_w(t_M,J_j)|\le CA^2V(t_M-,P_j)+\eta'$.
+\item[(iv)] At the times $t_i+$ with $1\le i<M$, and at $t_0+$ if each jump of $U(t_0)$ is a single shock or a single contact, the strengths of all families in $P_j$ are at most $\eta'$ larger than those of the exact solution in $[\hat y_-,\hat y_+]$.
+\end{itemize}
+Each $\eps_i$ may be replaced by any smaller member of its sequence, if $\eps_{i-1},\dots,\eps_1$ are then chosen again.
+\end{proposition}
+\begin{proof}
+(i) holds if all $\eps_i$ are small. The strips are disjoint by Lemma~\ref{lem:backward} and by the rule. Consider the time $t_i$ with $1\le i<M$, and suppose that $\eps_M,\dots,\eps_{i+1}$ are chosen. Then the ends $y$ of the strips at time $t_i$ and the points $\hat y$ are fixed. We claim that
+\begin{equation}\label{eq:yhat}
+\text{the strengths of the run in }P_j\text{ at time }t_i+\text{ and of its data in }[\hat y_-,\hat y_+]\text{ differ by at most }C\eps_{i+1} .
+\end{equation}
+This is clear for an end $y$ at which the data do not jump. Let them jump at $y$. For a short time after $t_i$ the curve runs among the fronts that start at $(t_i,y)$. It is to the right of the $z$-fronts and of the contact, since its speed is $\mathsf c+O(\eps)$. No $w$-shock starts at $(t_i,y)$, because the curve would run into it from either side. So the $w$-waves that start there are rarefactions. By the second bound in \eqref{eq:sample} for the positive parts, applied to small intervals around $y$, their strength is at most $\mu_w^+(t_i,\{y\})+C\eps_{i+1}$. Since $t_i$ is good, $\mu_w(t_i)$ has no positive atoms. So $\mu_w^+(t_i,\{y\})=0$, and the strength is at most $C\eps_{i+1}$. Only they can be on the wrong side of $\hat y$. This proves \eqref{eq:yhat}.
+
+By \eqref{eq:yhat} and Lemma~\ref{lem:restart} the strengths in $P_j$ at time $t_i+$ are at most $C\eps_{i+1}$ larger than those of $U(t_i)$ in $[\hat y_-,\hat y_+]$, and $n$ differs by at most $C\eps_{i+1}$ from $\mu_w(t_i,[\hat y_-,\hat y_+])$. This gives (iv), and the same argument applies at $t_0$. Now apply Lemma~\ref{lem:limits} to the run on $[t_{i-1},t_i]$ and to the finitely many intervals $[\hat y_-,\hat y_+]$. For $\eps_i$ small this gives the claims on $n$ and $V_w$ in (ii).
+The value of $D$ changes little, because $|\hat y-y|$ is as small as we like and both runs are close to $U(t_i)$ in $L^1$. For (iii) apply Lemma~\ref{lem:limits} at time $t_M$, before all other choices.
+\end{proof}
+So the last run is chosen first, and each earlier run is chosen after all later ones. When we say below that $\eta'$ tends to zero, we mean a sequence of such choices, one for each $\eta'$. We can choose them such that $\eps_1,\dots,\eps_M$ tend to zero too. We say nothing about other ways to let several $\eps_i$ tend to zero.
+
+\subsection{Decay and collapse}
+
+For a composite strip $P$ let $\mathcal S^i(P)$ be the sources in the run on $[t_{i-1},t_i]$, and let
+\begin{equation}\label{eq:Sbar}
+\bar{\mathcal S}(P)=\sum_{i=1}^M\Bigl(\mathcal S^i(P)+A^2\,V(t_{i-1}+,P)+A^2\,V(t_i-,P)\Bigr).
+\end{equation}
+By Lemma~\ref{lem:charge}(iii) this is additive: if a composite strip $P$ is divided into composite strips $P_j$, then $\sum_j\bar{\mathcal S}(P_j)=\bar{\mathcal S}(P)$. For $V_z$ we use here that a $z$-front is on a boundary curve only at isolated times. So in the one-sided limits at $t_i\pm$ it belongs to exactly one of the strips $P_j$. In the next lemma $o(1)$ stands for errors that are at most $\eta'$ times a constant that may depend on $M$.
+
+\begin{lemma}[Composite strips]\label{lem:onestrip}
+There is $\eta_0>0$ such that the following holds if $M\bar\kappa\le\eta_0$. Let $P$ be one of the composite strips in Proposition~\ref{prop:finite}, and let $D^*$ be the supremum of $D$. Then for all $t,t'$, and for $t_*=t_0$ and $t_*=t_M$,
+\begin{align}
+&|n(t)-n(t')|\le C\bar{\mathcal S}(P)+o(1),\label{eq:L1}\\
+&D^*\le C\bigl(D(t_*)+a|n(t_*)|+a\bar{\mathcal S}(P)\bigr)+o(1),\label{eq:L2}\\
+&a\,n(t_M)\le C\bigl(D(t_M)+a\bar{\mathcal S}(P)\bigr)+o(1),\qquad-a\,n(t_0)\le C\bigl(D(t_0)+a\bar{\mathcal S}(P)\bigr)+o(1).\label{eq:L3}
+\end{align}
+\end{lemma}
+\begin{proof}
+\eqref{eq:L1} is \eqref{eq:H2} with the jumps from Proposition~\ref{prop:finite}(ii). In the run $i$ we have $V_w\le V_w(t_{i-1}+,P)+\mathcal S^i(P)$ by \eqref{eq:H2}, and the length of the run is at most $a$. So the integral of $A^2V_w$ over all runs is at most $a\bar{\mathcal S}(P)$. With \eqref{eq:H1} in each run we get, for $t<t'$,
+\begin{equation}\label{eq:L4}
+\Bigl|D(t')-D(t)-\int_t^{t'}\theta n\dd r\Bigr|\le CM\bar\kappa D^*+Ca\bar{\mathcal S}(P)+o(1).
+\end{equation}
+By \eqref{eq:L1}, $|n|\le|n(t_*)|+C\bar{\mathcal S}(P)+o(1)$. So \eqref{eq:L4} with one of the two times equal to $t_*$ gives \eqref{eq:L2}, if $CM\bar\kappa\le C\eta_0\le\frac12$.
+
+For \eqref{eq:L3} let $t=t_0$ and $t'=t_M$ in \eqref{eq:L4}. For the first claim we may assume that $n(t_M)$ is larger than the right side of \eqref{eq:L1}. Then $n(r)\ge n(t_M)-C\bar{\mathcal S}(P)-o(1)\ge0$ for all $r$, and since $D(t_0)\ge0$,
+\[
+c\,a\,n(t_M)\le D(t_M)+CM\bar\kappa D^*+Ca\bar{\mathcal S}(P)+o(1).
+\]
+Insert \eqref{eq:L2} with $t_*=t_M$. The term $CM\bar\kappa\,a\,n(t_M)$ can be absorbed if $\eta_0$ is small. For the second claim use $D(t_M)\ge0$, $n(r)\le n(t_0)+C\bar{\mathcal S}(P)+o(1)$ and $t_*=t_0$.
+\end{proof}
+
+\begin{corollary}[Local decay of rarefactions]\label{cor:decay}
+Let $t_0<\dots<t_M$ be such that $t_i$ is good for $t_{i-1}$, let $M\bar\kappa\le\eta_0$ and $a=t_M-t_0$. Let $J$ be an interval of length at most one. For every $\eta>0$ there are finitely many disjoint intervals $J_i\subset J$ and composite strips $P_i$ over $[t_0,t_M]$ that end in them and are disjoint in each run, such that
+\[
+\mu_w^+(t_M,J)\le\frac{C|J|}a+C\sum_i\bar{\mathcal S}(P_i)+\eta .
+\]
+\end{corollary}
+\begin{proof}
+Since $\mu_w^+$ and $\mu_w^-$ are mutually singular and $\mu_w^+(t_M)$ has no atoms, we can choose finitely many disjoint intervals $J_i\subset J$ with good end points, $\sum_i\mu_w^+(t_M,J_i)\ge\mu_w^+(t_M,J)-\eta/4$ and $\sum_i\mu_w^-(t_M,J_i)\le\eta/4$. Take the composite strips from Proposition~\ref{prop:finite} with a small $\eta'$, which may depend on the number of the intervals, on $M$ and on $a$. By (iii) there, $\mu_w(t_M,J_i)\le n_i(t_M)+C\bar{\mathcal S}(P_i)+\eta'$. Use the first part of \eqref{eq:L3} and add, with
+$\sum_iD_i(t_M)\le C|J|$.
+\end{proof}
+
+\begin{remark}[Which times can be used]\label{rem:times}
+All times in this remark are in the interval on which the solution exists. Fix $s$ and choose $\tau_0=s<\tau_1<\tau_2<\dots$ such that $\tau_i$ is good for $\tau_{i-1}$ and $\frac12<\tau_i-\tau_{i-1}<1$, as long as there is room for such a step. For given $t>s$ take the largest $i$ with $\tau_i<t$. Almost every $t$ is good for this $\tau_i$. So for almost every $t>s$ there is a chain $s=t_0<\dots<t_M=t$ of good times with $M\le2(t-s)+1$. Corollary~\ref{cor:decay} holds for this chain if also $M\bar\kappa\le\eta_0$. Do this for all $s$ in a countable dense set. Then for given $a>0$ and almost every $t\ge a$ there is such an $s$ with $\frac a2\le t-s\le a$. The same is true with steps of any
+other length below one. In each step only a null set of times is excluded, so the $t_i$ can also be chosen outside a given null set. These are countably many starting times, and their sequences are fixed before we choose the time $t$ that we look at. Only the subsequences for the convergence at almost every $m$ depend on $t$. In one proof in Section~\ref{sec:clusters} we first fix $t$ and then also start runs at $t$ itself. For each $t$ this needs only countably many further starting times. So we never need one null set for uncountably many starting times.
+\end{remark}
+
+\section{Clusters of waves, and the bound for the entropy variation}\label{sec:clusters}
+
+Let the bounds $(\hat A,\hat K)$ hold up to $T$, that is, $A(U(t))\le\hat A$ and $K(U(t))\le\hat K$ for $t=0$ and for almost every $t\in[0,T]$. Put $\hat\kappa=\hat K+\hat A^2$. We assume that $\hat A+\hat K$ is small. If front tracking starts from $U(s)$ at a time $s$ at which these bounds hold, then for small $\eps$ its strengths are at most $2\hat A$ and $2\hat K+\hat A^2$ on $[s,s+1]$. For positive $\hat A$ this follows from the front tracking estimate in the proof of Lemma~\ref{lem:onestep} below, with $A_0=\hat A$ and $K_0=\hat K$. That estimate uses only Lemmas~\ref{lem:int}, \ref{lem:unit} and~\ref{lem:restart}. We always take $\eps$ so small. (For $\hat A=0$ the functions $u$ and $p$ are constant, there are no interactions, and all claims of this section are trivial.) Recall $\CC_B$ from Lemma~\ref{lem:restart}. Let $\CC_B(t)$ be the
+sum of $\CC_B(|\mu_w|)$ and $\CC_B(|\mu_z|)$ for $U(t)$, and $\CC_B^+(t)$ the same with the positive parts, the rarefactions. For sampled data $U^\eps$ we write $\CC_B(U^\eps)$ and $\CC_B^+(U^\eps)$ for the same sums. Then $\CC_B(t)\le C\hat A^3$ at all times at which the bounds hold. A shock lies in arbitrarily short intervals, so $\Sigma(t)\le\CC_B(t)$. Constants $C,c$ do not depend on $B$. Constants $C_B$ do.
+
+For a function $g$ on an interval $I$ let $\operatorname{ess\,sup}_Ig$ be the smallest number $a$ for which $\{g>a\}$ is a null set. This does not need that $g$ is measurable. Let $\Theta_B$ be the set of all $t\in(0,T)$ at which the bounds hold and for which $\CC_B(t)\le\operatorname{ess\,sup}_I\CC_B$ for each interval $I\subset[0,T]$ with rational end points that has $t$ in its interior. There are countably many such intervals, so almost every
+$t\in(0,T)$ is in $\Theta_B$.
+
+\begin{theorem}\label{thm:main}
+There is $B_0$, and for each $B\ge B_0$ there are $C_B$ and $\kappa_B>0$, such that for $\hat A+\hat K\le\kappa_B$ and almost every $t\in[1,T-1]$
+\[
+\CC_B(t)\le C_B\bigl(\mathcal E(t+1)-\mathcal E(t)\bigr)+C_B\,\hat\kappa^3\operatorname*{ess\,sup}_{[t-1,t+1]}\CC_B .
+\]
+\end{theorem}
+\begin{corollary}\label{cor:sum}
+Let $B\ge B_0$, let $\hat A+\hat K$ be small, depending on $B$, and $|U(0)-\bar U|\le\delta$. Let $a_n$ be the essential supremum of $\CC_B$ on $[n,n+1]\cap[0,T]$, and $a_n=0$ if this set has measure zero. Then
+\[
+\sum_na_n\le C_B\Bigl(\sup_{[0,T)}\mathcal E-\mathcal E(0)+\hat A^3\Bigr)\le C_B(\delta^2+\hat A^3).
+\]
+\end{corollary}
+\begin{proof}
+For $1\le n\le T-2$ the theorem gives $a_n\le C_B(\mathcal E(n+2)-\mathcal E(n))+C_B\hat\kappa^3(a_{n-1}+a_n+a_{n+1})$. The other terms are at most four in number and at most $C\hat A^3$ each. Sum over $n$, use Lemma~\ref{lem:budget}, and absorb the last term for small $\hat\kappa$. (If $T=\infty$, do this for finite $T$ first.)
+\end{proof}
+
+The idea is this. A dense cluster with net compression runs into shocks after a short time, and shocks are paid for by the entropy. It can fail to do so only if dense rarefactions weaken it or if the interactions near it are strong, and then these pay. Rarefactions spread. Followed backward in time, a dense cluster of rarefactions would soon have a negative width. So it was created a short time ago. Waves that are created recently are smaller by a factor $\hat\kappa$ than the clusters from which they come.
+
+\subsection{One short time step}
+Fix $B\ge1$ and let $\theta=c_0/B$ with a small absolute constant $c_0$. In particular fronts and characteristics travel less than a quarter of a period during the time $\theta$. Let $U^\eps$ be runs on $[s,s+\theta]$ that start from sampled data for $U(s)$, where the bounds hold at $s$. We consider strips of $w$-characteristics or of $z$-characteristics as in Section~\ref{sec:strip}, followed backward to the time $s$, with three kinds of ends:
+\begin{itemize}
+\item[(a)] an interval $J$ at a time $r\in(s,s+\theta]$. Let $d=|J|$.
+\item[(b)] a time interval $Q\subset[s,s+\theta]$ of positive length at a contact $l$. The two boundary curves pass $l$ at the ends of $Q$, and the strip consists of the points between them before they pass $l$. If a front of the family of the strip arrives at $l$ at the beginning of $Q$, then the boundary curve starts directly behind this front. If one arrives at the end of $Q$, then the boundary curve starts directly in front of it. So these fronts are not in the strip. Let $d=|Q|$.
+\item[(c)] a point on a front of the family of the strip, or a point at which fronts of this family meet and no front of the family goes out. The boundary curves start directly to the left and to the right of the point. Let $d=0$.
+\end{itemize}
+Interactions at the end of a strip do not belong to it, in particular not the interactions on the contact $l$ in case (b). Strips of one family are \emph{disjoint} in the sense of Section~\ref{sec:strip}, that is, together with all their translates. For a strip $P$ of the family $f$ let $V_f(r,P)$ be the strength of the $f$-fronts in $P$ at time $r$, where the jumps of the data at time $s$ have been resolved. Let $\mathcal S$ be the sources of $P$ in the sense of Lemma~\ref{lem:charge}, let $D$ be its largest width, and let
+\[
+M=V_f(s,P)+\mathcal S .
+\]
+By \eqref{eq:H2} the strength of the $f$-fronts in $P$ is at most $M$ at every time. This includes the limit at the final time. So in case (c) the fronts that meet at the end of $P$ have a total strength of at most $M$.
+
+In case (b) let $R(r)$ be the total strength of the $f$-fronts that arrive at $l$ in the interior of $Q$ before the time $r$. Then
+\[
+V_f(r,P)+R(r)\le V_f(s,P)+\mathcal S .
+\]
+Indeed, no $f$-front crosses the two boundary curves. All $f$-fronts pass $l$ in the same direction. So they can leave $P$ through $l$, but none comes in there, and the $f$-fronts that start on $l$ go away from $P$. Hence the left side grows only at interactions in $P$, by at most their charge. So the strength that arrives at $l$ in the interior of $Q$ is at most $M$.
+
+By \eqref{eq:back-width}
+\begin{equation}\label{eq:shortwidth}
+D\le C\bigl(d+\theta(M+\eps)\bigr).
+\end{equation}
+In case (b) use \eqref{eq:back-width} up to the beginning of $Q$. Afterwards all points of the strip have distance at most $C|Q|$ from $l$. Strips with ends of the kinds (b) and (c) are shorter than a quarter of a period, by the choice of $c_0$. So strips of one family that end at the same contact in time intervals with disjoint interiors are disjoint, also from the translates of each other.
+
+For disjoint strips $P_j$ the sources are bounded by the actual changes of the strengths, by Lemma~\ref{lem:charge}. So $\sum_jM_j\le C\hat A$, by Lemma~\ref{lem:unit}(ii). Let $B_*=C_*B$ with a large absolute constant $C_*$. Let $\mathcal W$ be the supremum of $\sum_jM_j^3$ over all families of disjoint strips $P_j$, all of $w$-characteristics or all of $z$-characteristics, with $M_j\ge B_*d_j$ and $M_j\ge\sqrt\eps$. Then $\mathcal W\le C\hat A^3$, and strips with $M_j<\sqrt\eps$ contribute at most
+$C\hat A\eps$ to such sums.
+
+\begin{lemma}[Sources]\label{lem:S}
+There is an absolute constant $C_1$ such that for disjoint strips $P_j$ of one family with $\mathcal S_j\ge C_1\hat\kappa B_*D_j$ and $\mathcal S_j\ge\frac12\sqrt\eps$
+\[
+\sum_j\mathcal S_j^3\le C\hat\kappa^3\,\mathcal W .
+\]
+\end{lemma}
+\begin{proof}
+For an interaction point $X$ in the circle let $q(X)$ be the absolute change of the net strength of the family of the strips at $X$, as in the definition of the sources, and let $q_j(X)$ be the charge of $P_j$ and its translates. By Lemma~\ref{lem:charge} we can write $q_j(X)=\omega_j(X)q(X)$ with shares $\omega_j(X)\ge0$ and $\sum_j\omega_j(X)\le1$. If $X$ is in the interior of a strip, then its share is one and the shares of the other strips are zero. By Lemma~\ref{lem:int}, $q(X)\le C|k||\beta_X|$ if a sound wave $\beta_X$ meets a contact $k$ at $X$, and
+$q(X)\le C|\sigma_1\sigma_2|\max(|\sigma_1|,|\sigma_2|)$ if two sound waves meet.
+
+\emph{Splitting of $\mathcal S_j$.} Let $\bar k_l$ be the largest strength of the contact $l$. By Lemma~\ref{lem:unit}(ii) $\sum_l\bar k_l\le C\hat\kappa$. The contact $l$ is in the interior of $P_j$ or one of its translates during a time interval $Q_{l,j}$ of length at most $CD_j$, and for fixed $l$ these intervals are disjoint. (A strip meets $l$ and its translates a bounded number of times. We count each passage separately and give it a number, which we do not write. If the strip has width zero when it passes $l$, then $Q_{l,j}$ is empty, and we count the moment of the passage as one end.) For the two families $f$ let $y_{l,j}^f$ be the strength of the $f$-waves that arrive at $l$ in the interior of $Q_{l,j}$. An
+end of $Q_{l,j}$ is a moment at which a boundary curve of $P_j$ passes $l$, or at which $P_j$ begins or ends, or at which $l$ is created. If in the first case $l$ meets a sound wave $\beta_X$ at this moment, in an interaction $X$, let $y_{l,j}^\pm=\omega_j(X)|\beta_X|$. Otherwise let $y_{l,j}^\pm=0$. In the other two cases no source is lost. Indeed, there are no interactions at the time $s$ at which the strips begin, interactions at the end of a strip do not belong to it, and the creation of $l$ is an interaction of two sound waves. Then
+\begin{equation}\label{eq:split}
+\mathcal S_j\le C\sum_l\bar k_l\bigl(y_{l,j}^w+y_{l,j}^z+y_{l,j}^++y_{l,j}^-\bigr)+C\sum_e|\sigma_1\sigma_2|\,\omega_j(e)\max(|\sigma_1|,|\sigma_2|),
+\end{equation}
+where $e$ runs over the interactions of two sound waves. We drop the terms with $y^f_{l,j}<B_*|Q_{l,j}|$ or $y^f_{l,j}<\sqrt\eps$, the terms $y^\pm_{l,j}$ with $|\beta_X|<\sqrt\eps$, and the interactions $e$ with $\max(|\sigma_1|,|\sigma_2|)<\sqrt\eps$. By Lemma~\ref{lem:unit} they add up to at most $C\hat\kappa(B_*D_j+\sqrt\eps)$. This is at most $\frac12\mathcal S_j$, if $C_1$ is large and $\hat\kappa$ is small. We put $y_{g,j}=0$ if the term $g$ has been dropped for the strip $P_j$. So there is one index set for all strips, and
+$\mathcal S_j\le C\sum_g\lambda_gy_{g,j}$. Here $g$ runs over the contacts $l$ with the number of the passage and with the four kinds of terms in \eqref{eq:split}, with $\lambda_g=\bar k_l$ and $y_{g,j}=0$ if $P_j$ has no passage with this number, and over the interactions $e$, with $\lambda_g=|\sigma_1\sigma_2|$ and $y_{g,j}=\omega_j(e)\max(|\sigma_1|,|\sigma_2|)$. The numbers $\lambda_g$ do not depend on $j$, and $\sum_g\lambda_g\le C\hat\kappa$. H\"older's inequality gives $\mathcal S_j^3\le C\hat\kappa^2\sum_g\lambda_gy_{g,j}^3$. So it is enough to show that $\sum_jy_{g,j}^3\le2\mathcal W$ for each $g$.
+
+\emph{The interior of $Q_{l,j}$.} Fix $l$ and $f$. The $f$-waves that arrive at $l$ in the interior of $Q_{l,j}$ are in the strip of the family $f$ with end $Q_{l,j}$ of kind (b). By the convention in (b) a front that arrives at $l$ at an end of $Q_{l,j}$ is not in this strip. For different $j$ these strips are disjoint, and $M\ge y_{l,j}^f\ge B_*|Q_{l,j}|$. So $\sum_j(y^f_{l,j})^3\le\mathcal W$.
+
+\emph{The ends of $Q_{l,j}$.} Fix $l$. Several strips can have the same interaction $X$ on their boundary, but their shares add up to at most one. So $\sum_j(y_{l,j}^\pm)^3\le\sum_X|\beta_X|^3$, where $X$ runs over the interactions on $l$ with $|\beta_X|\ge\sqrt\eps$. Consider the $\beta_X$ of one family. Just before $X$ the front $\beta_X$ is the end of a strip of kind (c) with $M\ge|\beta_X|$. For different $X$ these strips are disjoint. Indeed, let the front $\beta_{X'}$ arrive at $l$ later than
+$\beta_X$, by a time $h$. At the time of $X$ the strip of $\beta_{X'}$ has a distance of at least $ch$ from $l$, on the side from which these waves come. So it lies behind the front $\beta_X$, and by Lemma~\ref{lem:backward} it stays behind the strip of $\beta_X$ at all earlier times. Hence $\sum_X|\beta_X|^3\le2\mathcal W$ for the two families together.
+
+\emph{Interactions of two sound waves.} The shares add up to at most one. Just before $e$ the larger one of the two fronts is the end of a strip of kind (c), and its strength is at least $\sqrt\eps$. So $\sum_j\omega_j(e)^3\max(|\sigma_1|,|\sigma_2|)^3\le\mathcal W$.
+\end{proof}
+
+\begin{lemma}[Dense strips]\label{lem:dense}
+If $c_0$ is small, $C_*$ large and $\hat\kappa$ small, all independent of $B$, then $\mathcal W\le C\,\CC_{2B}(U^\eps(s))$, and hence $\limsup_{\eps\to0}\mathcal W\le C\,\CC_B(s)$.
+\end{lemma}
+\begin{proof}
+Let $P_j$ be a family as in the definition of $\mathcal W$. By \eqref{eq:shortwidth} and $\eps\le M_j$,
+\[
+D_j\le C\Bigl(\frac1{C_*}+2c_0\Bigr)\frac{M_j}B\le\frac{M_j}{12B} .
+\]
+Let $f$ be the family of the strips. Suppose first that $V_f(s,P_j)\ge\frac12M_j$. At time $s$ the cross-sections of the $P_j$ are intervals with disjoint interiors. If the data have a rarefaction with a jump, its fan may be divided among several strips. So $V_f(s,P_j)$ is the sum of the strength in the open cross-section and of parts of the jumps at its two ends. One of these three numbers is at least $\frac16M_j$. If it is the first one,
+then it is at least $2BD_j$, and these $M_j^3$ add up to at most $C\,\CC_{2B}(U^\eps(s))$. In the other two cases note that the cubes of the parts of one jump add up to at most the cube of the jump, because the strips have no common front, and that a point is contained in arbitrarily short intervals. So these $M_j^3$ also add up to at most $C\,\CC_{2B}(U^\eps(s))$.
+
+Otherwise $\mathcal S_j\ge\frac12M_j\ge6BD_j$. This is at least $C_1\hat\kappa B_*D_j$ if $C_1C_*\hat\kappa\le6$, and this condition does not depend on $B$. By Lemma~\ref{lem:S} these $M_j^3$ add up to at most $C\hat\kappa^3\mathcal W$. Since $\mathcal W$ is finite, the last term can be absorbed. The second claim is
+Lemma~\ref{lem:restart}(ii).
+\end{proof}
+
+\subsection{Strips over a longer time}
+Let $t_0<t_1<\dots<t_N$ be such that $t_i$ is good for $t_{i-1}$ in the sense of Section~\ref{sec:strip}, with $t_N-t_0\le1$. The steps have a length between $\frac12\theta$ and $\theta$, only the last one may be shorter. So $N\le\frac2\theta+1\le C_B$. We always choose $t_0,\dots,t_{N-1}\in\Theta_B$. This is possible by Remark~\ref{rem:times}. If $t_0$ is given, we reach almost every $t_N\in(t_0,t_0+1)$. If $t_0$ runs through a countable dense subset of $\Theta_B$, then almost every $t\in[1,T)$ is the end $t_N$ of such a chain with $t-t_0\in(\frac12,1)$ for one of these $t_0$. (In the proof of Theorem~\ref{thm:main} we fix one time $t$ and start there. So there too we use only countably many starting times.)
+
+We use the composite strips of Proposition~\ref{prop:finite} over $[t_0,t_N]$, for finitely many intervals in one period that are fixed before the approximations. Their sources $\bar{\mathcal S}(P)$ are defined in \eqref{eq:Sbar}, and Lemma~\ref{lem:onestrip} applies to them for small $\hat\kappa$, depending on $B$. We write $o(1)$ for errors that vanish if $\eta'\to0$ in Proposition~\ref{prop:finite}. The boundary curves of these strips are ordered, with their sides, by Lemma~\ref{lem:backward}(iii). So composite strips that end in disjoint intervals of one period have no front of their family in common, also modulo the period, and they are disjoint in each run in the sense above. The union of neighboring composite strips is again a composite strip, and $\bar{\mathcal S}$ is additive. As
+before $n(t)$ is the net strength of $w$-waves in a strip, positive for net rarefaction, $D(t)$ is the width and $D^*$ its supremum.
+
+\begin{lemma}[Sources over a longer time]\label{lem:longS}
+There is $C_B'$ such that for small $\hat\kappa$, depending on $B$, and for disjoint composite strips $P_j$ of one family with $\bar{\mathcal S}(P_j)\ge C_B'\hat\kappa D_j^*$
+\[
+\sum_j\bar{\mathcal S}(P_j)^3\le C_B\,\hat\kappa^3\max_{0\le i<N}\CC_B(t_i)+o(1).
+\]
+\end{lemma}
+\begin{proof}
+$\bar{\mathcal S}(P_j)$ is a sum of $5N$ terms. The largest one is at least $\bar{\mathcal S}(P_j)/(5N)$, so it is enough to bound the cubes of the largest terms. Let $\eps_{\max}$ be the largest one of the $\eps$ that occur. The strips whose largest term is less than $\sqrt{\eps_{\max}}$ contribute $o(1)$, because the number of strips is fixed. So we may assume that all largest terms are at least $\sqrt\eps$ for every $\eps$ that occurs. There are $5N$ possibilities for the place of the largest term in the sum. We treat each of them separately.
+\begin{itemize}
+\item $\mathcal S^i(P_j)$. For large $C_B'$ Lemma~\ref{lem:S} applies in the step $i$. With Lemma~\ref{lem:dense} we get the bound $C\hat\kappa^3\CC_B(t_{i-1})+o(1)$.
+\item $A^2V_f(t_i-,P_j)$, where $f$ is one of the two families and $A^2\le4\hat\kappa$. Then $V_f(t_i-,P_j)\ge B_*D_j^*$ for large $C_B'$. The cross-sections of the $P_j$ at time $t_i-$ have no fronts at their ends. They are the ends of disjoint strips of the family $f$ of kind (a), with $M\ge V_f(t_i-,P_j)$. So the cubes of $V_f(t_i-,P_j)$ add up to at most $\mathcal W$, and Lemma~\ref{lem:dense} applies.
+\item $A^2V_f(t_{i-1}+,P_j)$. As in the proof of Lemma~\ref{lem:dense} the cubes of these $V_f(t_{i-1}+,P_j)$ add up to at most $C\,\CC_{2B}(U^\eps(t_{i-1}))$ for large $C_B'$, and Lemma~\ref{lem:restart}(ii) applies.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Rarefactions}
+\begin{lemma}\label{lem:rare}
+There is $B_1\ge1$ such that for $B_1\le b\le B$, for $\hat A+\hat K$ small, depending on $B$, and for almost every $t\in[1,T-1]$
+\[
+\CC_b^+(t)\le C_B\,\hat\kappa^3\operatorname*{ess\,sup}_{[t-1,t+1]}\CC_B .
+\]
+\end{lemma}
+\begin{proof}
+Let $t\in\Theta_B$ be a final time $t_N$ of a chain as above with $t_0\in(t-1,t-\frac12)$. Almost every $t$ has this property. All $t_i$ and $t$ itself are in $\Theta_B$ and in the interior of $[t-1,t+1]$. So $\CC_B(t_i)$ and $\CC_B(t)$ are at most the essential supremum in the lemma, which we call $G$.
+
+Consider $w$-waves. Take a finite family of disjoint intervals with $\mu_w^+(t,\cdot)\ge b|\cdot|$ on each of them and $\mu_w^+(t,\cdot)>0$. We make each of them a little shorter, such that the new intervals $I_1,\dots,I_R$ have good end points. The measure $\mu_w^+(t)$ has no atoms. So its values change as little as we like, and it is enough to bound the sum of $v_j^3$, where
+\[
+v_j=\mu_w^+(t,I_j)\ge\tfrac b2|I_j|,\qquad v_j>0,\qquad q_j=|\mu_w|(t,I_j)\ge v_j .
+\]
+Let $\eta>0$. As in Corollary~\ref{cor:decay} choose finitely many disjoint intervals $J_{ji}\subset I_j$ with good end points such that $\sum_i\mu_w^+(J_{ji})\ge v_j-\eta$ and
+$\sum_i\mu_w^-(J_{ji})\le\eta$. Divide $I_j$ by the $J_{ji}$, and draw the composite strips backward to $t_0$. By Proposition~\ref{prop:finite}(iii) the net strength in such a strip at time $t$ differs from $\mu_w(t,J_{ji})$ by at most $C\bar{\mathcal S}+\eta'$, where $\bar{\mathcal S}$ belongs to the strip, because the term $A^2V(t_N-)$ is a part of $\bar{\mathcal S}$. So the first part of \eqref{eq:L3} for the strips of $J_{ji}$, summed over $i$, gives
+\[
+v_j\le C\bigl(|I_j|+\bar{\mathcal S}_j\bigr)+C\eta+o(1),
+\]
+where $\bar{\mathcal S}_j$ belongs to the strip of $I_j$. For $b\ge B_1$ the term $C|I_j|$ is at most $\frac14v_j$. There are finitely many $v_j$, and all are positive. So we can choose first $\eta$ and then the errors $o(1)$ so small that $C\eta+o(1)\le\frac14v_j$ for all $j$. Then $v_j\le C\bar{\mathcal S}_j$. By \eqref{eq:L2} with $t_*=t_N$ we have $D_j^*\le C(|I_j|+q_j+\bar{\mathcal S}_j)+o(1)\le C(q_j+\bar{\mathcal S}_j)$, again for small errors, since $|I_j|\le\frac2bq_j$.
+
+If $\bar{\mathcal S}_j\ge C_B'\hat\kappa D_j^*$, then Lemma~\ref{lem:longS} applies. These $v_j^3$ add up to at most $C_B\hat\kappa^3G+o(1)$. Otherwise $\bar{\mathcal S}_j\le C_B\hat\kappa(q_j+\bar{\mathcal S}_j)$, so $v_j\le C\bar{\mathcal S}_j\le C_B\hat\kappa q_j$ for small $\hat\kappa$. Then $q_j\ge\frac{v_j}{C_B\hat\kappa}\ge\frac{b}{2C_B\hat\kappa}|I_j|\ge B|I_j|$ for small $\hat\kappa$. So these $v_j^3$ add up to at most
+$C_B\hat\kappa^3\,\CC_B(t)\le C_B\hat\kappa^3G$.
+\end{proof}
+
+\subsection{Compressions}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+It is enough to consider $w$-waves. Let $\tau=C_4/B$ with a large absolute constant $C_4$, and let $C_5\ge1$ be the constant in Step 2(e) below, which depends only on $C_4$. We take
+\[
+B_0=\max\{2C_4,\,8B_1,\,2C_5B_1\}.
+\]
+So $2\tau\le1$, and Lemma~\ref{lem:rare} can be used for $b=B/8$ and for $b=B/(2C_5)$. Let $t\in[1,T-1]\cap\Theta_B$ be a time at which it holds for these two values, and at which each jump of $U(t)$ is a single shock or a single contact. Let $G$ be the essential supremum of $\CC_B$ on $[t-1,t+1]$. We show that for almost every
+$t'\in[t+\tau,t+2\tau]$
+\begin{equation}\label{eq:tprime}
+\CC_B(|\mu_w(t)|)\le C\,\Sigma(t')+C_B\hat\kappa^3G .
+\end{equation}
+Then we choose $t'$ such that $\Sigma(t')$ is at most its mean over $[t+\tau,t+2\tau]$ and use Lemma~\ref{lem:budget}.
+
+Let $I_1,\dots,I_R$ be disjoint intervals with $q_j=|\mu_w|(t,I_j)\ge\frac B2|I_j|$, $q_j>0$, whose end points are neither atoms of $\mu_w(t)$ nor sampling points of the data of the runs that start at $t$. These runs are a fixed sequence, so only countably many points are excluded. Such families are enough: in a finite family from the definition of $\CC_B(|\mu_w(t)|)$ we move each end point a little, outward if it belongs to the interval and inward if not. If a common end point belongs to one of two neighbors, we move it by the same amount for both. Here $|I_j|$ and $q_j$ change as little as we like. The $q_j^3$ with $\mu_w^+(t,I_j)\ge\frac14q_j$ add up to at most $64\,\CC^+_{B/8}(t)$, and Lemma~\ref{lem:rare} applies. For the others the net compression $n_j=-\mu_w(t,I_j)$ is at least $\frac12q_j$.
+
+\emph{Strips.} Let $\zeta>0$ be small. For almost every $t'$ all atoms of $\mu_w(t')$ are shocks. Divide the circle at time $t'$ by finitely many good points into half-open intervals $J_1,\dots,J_L$ of length at most $\zeta$ such that in each $J_i$ at most one shock is distinguished, with size $\sigma_i>0$, and all other $w$-waves in $J_i$, including smaller shocks, have a total strength of at most $\zeta$. We put $\sigma_i=0$ if no shock is distinguished. To find such a division with $L\le C/\zeta$, distinguish the shocks of size larger than $\zeta/2$. There are at most $C/\zeta$ of them. Put each one into a short interval in which the other $w$-waves have strength at most $\zeta$. In the rest all atoms are at most $\zeta/2$, and we divide it into intervals of length and wave strength at most $\zeta$. Take the composite strips over $[t,t']$ that end in
+the $J_i$, with $t_0=t$ and $t_N=t'$, and use the rule for $\hat y$ also at time $t$. This gives a division of the circle at time $t$ into half-open intervals $X_1,\dots,X_L$, some of which may be empty. The ends of the $X_i$ are the points $\hat y$, while the strips begin at the points $y$. We take $|\hat y-y|\le\eta'$. Let $X$ be the union of a block of successive $X_i$, of length at most one, and let $P$ be the union of their strips. It is a composite strip, and we call it the strip of $X$. It belongs to the block of indices $i$ and not only to the set $X$, because some $X_i$ may be empty. By \eqref{eq:yhat}, which holds at the time $t$ too, because each jump of $U(t)$ is a single shock or a single contact,
+\begin{equation}\label{eq:XP}
+c|X|-C\eta'\le D_P(t+)\le C|X|+C\eta',\qquad|n_P(t+)-n(X)|\le o(1),
+\end{equation}
+where $n(X)$ is the net strength of the sampled data in $X$, and the strengths $V^\pm$ in $P$ at time $t+$ and in $X$ differ by $o(1)$ as well. We write $D^*(X)$ and $\bar{\mathcal S}(X)$ for the strip of $X$. We write $n$ and $V^\pm$ for net strengths, rarefactions and compressions (with shocks) in the sampled
+data at time $t$. On the fixed intervals $I_j$ the net strengths converge to those of $U(t)$, by Lemma~\ref{lem:restart}(i). For $V^\pm$ we only use that $V^--V^+$ is the net compression, and Lemma~\ref{lem:restart}(ii). Below we meet the nonnegative numbers $n_j$ and $h_i$. The sum of the $n_j$ and the sum of the $h_i$ are at most $C\hat A$. So the cubes of those that are less than $\sqrt\zeta$ add up to at most $C\hat A\zeta$, and we leave them out.
+
+\emph{Step 1. Most of the compression in $I_j$ lies in one $X_i$.} We lift $I_j$ and the $X_i$ to the covering line. Let $X_f$ be the first and $X_g$ the last of the lifted intervals that meet $I_j$. Let $Y_j\subset I_j$ be the union of the intervals between them. If $f=g$, then $I_j\subset X_f$ and $Y_j$ is empty. If $Y_j$ is not empty, it has a composite strip, with sources $\bar{\mathcal S}(Y_j)$. The $I_j$ are disjoint and ordered, and $Y_j$ contains only such $X_i$ that lie in $I_j$. So the blocks of indices of the $Y_j$ are disjoint, also if some $X_i$ are empty, and the strips of the $Y_j$ are disjoint. If $Y_j$ is empty, its net compression is zero. Then we use no strip, put $\bar{\mathcal S}(Y_j)=0$, and are in case (a). Let $c_1$ be a small absolute constant.
+\begin{itemize}
+\item[(a)] If $\bar{\mathcal S}(Y_j)\le c_1n_j$, then the second part of \eqref{eq:L3}, with $a=t'-t\ge\tau$, and \eqref{eq:XP} bound the net compression of $Y_j$ by
+\[
+\frac C\tau|I_j|+C\,\bar{\mathcal S}(Y_j)+o(1)\le\Bigl(\frac{4C}{C_4}+Cc_1\Bigr)n_j+o(1)\le\tfrac14n_j+o(1) ,
+\]
+because $|I_j|\le\frac2Bq_j\le\frac4Bn_j$. The net compression of $I_j$ is $n_j+o(1)$. So $X_f$ and $X_g$ together contain compressions of $I_j$ of strength at least $\frac34n_j-o(1)$, and there is $i=i(j)\in\{f,g\}$ with $V^-(I_j\cap X_i)\ge\frac13n_j$.
+\item[(b)] If $\bar{\mathcal S}(Y_j)>c_1n_j$, we use \eqref{eq:L2} with $t_*=t$. By \eqref{eq:XP} and Lemma~\ref{lem:restart}(i) the strip has at time $t+$ a width of at most $C|I_j|+o(1)$ and a net strength of at most $q_j+o(1)$. Since $|I_j|$ and $q_j$ are at most $Cn_j$, we get $D^*(Y_j)\le C(n_j+\bar{\mathcal S}(Y_j))+o(1)\le C\bar{\mathcal S}(Y_j)$. The last step uses $n_j\ge\sqrt\zeta$, where $\zeta$ is fixed. For small $\hat\kappa$ Lemma~\ref{lem:longS} applies. These $n_j^3$ add up to at most $C_B\hat\kappa^3G+o(1)$.
+\end{itemize}
+
+\emph{Step 2. Each shock pays for all compressions that have run into it.} Return to the circle. Let $h_i$ be the sum of $V^-(I_j\cap X_i)$ over the $j$ in (a) with $i(j)=i$, where only the lifted part of $X_i$ that was chosen in (a) counts. Then $h_i\le V^-(X_i)$, and $\sum_jn_j^3\le27\sum_ih_i^3$ for the $j$ in (a). At time $t'$ the net compression in $J_i$ is $T_i=-\mu_w(t',J_i)$, with $|T_i-\sigma_i|\le\zeta$. Let $\bar{\mathcal S}_i=\bar{\mathcal S}(X_i)$. By Proposition~\ref{prop:finite}(iii), \eqref{eq:L1} and \eqref{eq:XP} the net
+compression of $X_i$ at time $t$ is at most $T_i+C_6\bar{\mathcal S}_i+o(1)$, and by \eqref{eq:L2} with $t_*=t'$
+\begin{equation}\label{eq:Xwidth}
+D^*(X_i)\le C\bigl(\zeta+\tau\sigma_i+\tau\bar{\mathcal S}_i\bigr)+o(1).
+\end{equation}
+\begin{itemize}
+\item[(c)] If $T_i\ge\frac14h_i$, then $h_i^3\le64(\sigma_i+\zeta)^3\le256(\sigma_i^3+\zeta^3)$. These terms add up to at most $256\,\Sigma(t')+C\zeta^2$.
+\item[(d)] If $T_i<\frac14h_i$ and $C_6\bar{\mathcal S}_i\ge\frac14h_i$, then $\sigma_i\le C_6\bar{\mathcal S}_i+\zeta$. Since $h_i\ge\sqrt\zeta$, the width in \eqref{eq:Xwidth} is at most $C\bar{\mathcal S}_i+o(1)$ for small $\zeta$, and Lemma~\ref{lem:longS} applies.
+\item[(e)] If $T_i$ and $C_6\bar{\mathcal S}_i$ are both less than $\frac14h_i$, then $X_i$ has a net compression of at most $\frac12h_i+o(1)$ at time $t$. So $V^+(X_i)\ge V^-(X_i)-\frac12h_i-o(1)\ge\frac13h_i$. By \eqref{eq:XP} and \eqref{eq:Xwidth} $|X_i|\le C(\zeta+\tau h_i)+o(1)\le C\tau h_i$, if $\zeta$ is small compared with $\tau^2$, because $h_i\ge\sqrt\zeta$. Hence $V^+(X_i)\ge\frac B{C_5}|X_i|$. The $X_i$ are disjoint. So these $h_i^3$ add up to at most
+$27\,\CC^+_{B/C_5}(U^\eps(t))$, and in the limit to at most $C\,\CC^+_{B/(2C_5)}(t)$, by Lemma~\ref{lem:restart}(ii). Lemma~\ref{lem:rare} applies with $b=B/(2C_5)$.
+\end{itemize}
+So for each $\zeta$ and each choice of the runs as in Proposition~\ref{prop:finite} we have \eqref{eq:tprime} up to errors. Fix $\zeta$ first and take a sequence of such choices with $\eta'\to0$, in which the parameters $\eps$ of all runs tend to zero. Then let $\zeta\to0$. This proves \eqref{eq:tprime}.
+\end{proof}
+
+\begin{remark}[Why the strips end in the shocks]
+An interval $I$ with net compression $n$ much larger than $|I|$ need not produce one shock of nearly the strength $n$. For example, let $I$ contain a shock of size about $n/2$ at each end, and let there be a rarefaction that is a little stronger than the rear shock directly behind it, outside $I$. If the rarefaction starts close enough to the rear shock, it makes this shock as weak as we like before the two shocks meet, and at time $t'$ only about one half of the compression in $I$ is left. (We neglect the weak waves that arise in the interactions.) If the strips end in small intervals around the shocks at time $t'$, then the strip of the front shock is in case (c). If the rest of the rear shock ends in another strip, then this strip also contains the rarefaction that has weakened it. This is a dense cluster of rarefactions, and it pays for the lost compression as in case (e). This is why we draw the strips backward from time $t'$ and not forward from $I$.
+\end{remark}
+
+\subsection{The entropy variation}
+\begin{lemma}\label{lem:Svar}
+Let $B\ge1$, let $\hat A+\hat K$ be small and $\theta=c_0/B$ as above. Let $s\in[0,T]$ be a time with $A(U(s))\le\hat A$, $K(U(s))\le\hat K$. The solution exists on $[s,s+\theta]$, and for every $r$ in this interval the variation of $S(r,\cdot)-S(s,\cdot)$ per period is at most $C\,\CC_B(s)$.
+\end{lemma}
+\begin{proof}
+The solution exists by the local theory. Let $U^\eps$ be runs on $[s,s+\theta]$ that start from sampled data for $U(s)$. Since $S(r,\cdot)$ is continuous in $r$ with values in $L^1$ and the variation is lower semicontinuous, it is enough to consider times $r>s$ that are not interaction times of these countably many runs.
+
+Contacts do not move. So, up to nonphysical fronts of total strength $\eps$, the derivative of $S^\eps(r)-S^\eps(s)$ in $m$ consists of the jumps of $S$ at the shocks at time $r$, of the jumps of $S$ at the shocks that start from the data at time $s$, and of the changes of the contacts in interactions, including new contacts. The jumps at the shocks are at most $C\sum|\sigma|^3$. Every shock at time $r$ is the end of a strip of kind (c), and for each of the two families these strips are disjoint. The shocks at time $s$ are atoms of the wave measures of the data, and a point lies in arbitrarily short intervals. So this part is at most
+$C\mathcal W+C\,\CC_{2B}(U^\eps(s))+C\hat A\eps$. By Lemma~\ref{lem:int} the rest is at most
+\begin{equation}\label{eq:created}
+C\sum|k||\beta|^3+C\sum|\alpha\beta|(\alpha^2+\beta^2)+C\sum|\beta_1\beta_2|(|\beta_1|+|\beta_2|) ,
+\end{equation}
+where the sums run over the interactions of contacts with sound waves, of $z$-waves with $w$-waves, and of two waves of one family. All strengths here are those of incoming fronts.
+
+\emph{Maximal strips.} Let $\mathcal X$ be the set of the following points: the positions of all $w$-fronts at time $r$, and all interaction points before the time $r$ at which $w$-fronts come in and no $w$-front goes out. From each point of $\mathcal X$ draw the strip of kind (c) back to the time $s$. We claim that \emph{two of these strips are disjoint, or one contains the other}. Let $P,P'$ be the strips of two different points $X,X'\in\mathcal X$, where $X'$ is not later than $X$. If the two times are equal, the strips are disjoint, by Lemma~\ref{lem:backward}(iii). Otherwise $w$-fronts come in at $X'$. By Lemma~\ref{lem:backward}(ii) they are all on the same side of each boundary curve of $P$. This is also true if such a curve passes through $X'$. The boundary curves of $P'$ start directly to the left and to the right of these fronts. So if the fronts are between the boundary curves of $P$, then $P'\subset P$, by Lemma~\ref{lem:backward}(iii) with the order of the sides. If they are not, then both boundary curves of $P'$ are on the same side of $P$, and the strips are disjoint. This proves the claim. It also holds for a strip and a translate of another one, and a strip is disjoint from its own translates.
+
+Keep only the strips that are maximal, one of each class of translates, and call them $P_1,P_2,\dots$ They are disjoint. \emph{Each $w$-front between the times $s$ and $r$ belongs, up to translation, to exactly one $P_i$.} Indeed, follow the front forward in time. At each interaction at most one $w$-front goes out, and we continue with this one, until we arrive at a point of $\mathcal X$. By Lemma~\ref{lem:backward}(ii), applied backward from this point, the front belongs to the strip of this point, and hence to the maximal strip that contains it. In the same way all $w$-fronts that come in at an interaction, and the $w$-front that goes out, are in one $P_i$.
+
+Let $M_i$ belong to $P_i$. Do the same for $z$-waves. The sum of all $M_i^3$ is at most $2\mathcal W+C\hat A\eps$. We show that \eqref{eq:created} is at most $C\sum_iM_i^3$. We assign $|k||\beta|^3$ and, for $w$-waves $\beta$ and $z$-waves $\alpha$, the term $|\alpha||\beta|^3$ to the strip of $\beta$, the term $|\alpha|^3|\beta|$ to the strip of $\alpha$, and the terms with two waves of one family to their common strip. In $P_i$ all $w$-fronts have strength at most $M_i$. The total strength of the $w$-fronts in $P_i$ starts with $V_w(s,P_i)$ and gains at most $\mathcal S_i$. So the sum of all decreases before the final time of $P_i$ is at most $M_i$.
+
+\emph{Two waves of one family.} Let $Z$ be the sum of $|\sigma|^3$ over the $w$-shocks in $P_i$. When two shocks of strengths $b_1,b_2$ merge, we have
+\[
+(b_1+b_2)^3-b_1^3-b_2^3=3b_1b_2(b_1+b_2),
+\]
+and by Lemma~\ref{lem:int}(iii) the strength of the new shock differs from $b_1+b_2$ by at most $Cb_1b_2(b_1+b_2)$. So $Z$ grows by at least $2b_1b_2(b_1+b_2)$, for small $\hat A$. When a shock meets a rarefaction, the total strength of the $w$-waves in $P_i$ falls by at least $\min(|\beta_1|,|\beta_2|)$, and $Z$ falls by at most $CM_i^2\min(|\beta_1|,|\beta_2|)$. So the sum of all these minima is at most $M_i$. All other interactions lower $Z$ by at most $CM_i^2$ times
+the change of a strength in $P_i$, in total by at most $CM_i^2\mathcal S_i\le CM_i^3$. New shocks raise $Z$. At the end $Z\le M_i^3$. Hence the last sum in \eqref{eq:created}, over the interactions in $P_i$ before its final time, is at most $CM_i^3$. There may be one more interaction, at the end of $P_i$, if two $w$-fronts cancel there. It is not counted in $\mathcal S_i$. But the total strength of these two fronts is at most $M_i$, so its term in \eqref{eq:created} is at most $M_i^3$.
+
+\emph{Contacts and opposite waves.} Use Lemma~\ref{lem:cross} up to the final time of $P_i$, where $\mathcal F$ consists of the $w$-fronts in $P_i$ and their translates. As we have just seen, this set contains with a front also the front that continues it. We have $F\le M_i$ and $L_F\le M_i$. If $\mathcal G$ consists of the contacts, then $G$ and $L_G$ are at most $C\hat\kappa$ by Lemma~\ref{lem:unit}. So the sum of $|k\beta|$ over the crossings of $w$-fronts $\beta$ in $P_i$ with contacts is at most $C\hat\kappa M_i$, and the sum of $|k||\beta|^3$ is at most $C\hat\kappa M_i^3$. If $\mathcal G$ consists of the
+$z$-fronts, then $G$ and $L_G$ are at most $C\hat A$. So the sum of $|\alpha\beta|$ is at most $C\hat AM_i$, and the sum of $|\alpha||\beta|^3$ is at most $C\hat AM_i^3$. For $|\alpha|^3|\beta|$ use the strips of the $z$-waves.
+
+So the variation of $S^\eps(r)-S^\eps(s)$ is at most $C\mathcal W+C\,\CC_{2B}(U^\eps(s))+C\eps$. Let $\eps\to0$ and use Lemma~\ref{lem:dense} and Lemma~\ref{lem:restart}(ii). The variation is lower semicontinuous.
+\end{proof}
+
+We can now prove Proposition~\ref{prop:entvar}, which is stated at the beginning of the next section, where it is used.
+\begin{proof}[Proof of Proposition~\ref{prop:entvar}]
+Fix $B=B_0$, so that all constants are absolute. Choose times $0=s_0<s_1<\dots$ in $[0,T)$ with steps between $\frac12\theta$ and $\theta$ and with $s_i\in\Theta_B$ for $i\ge1$. If $T<\infty$, stop when $T-s_i\le\theta$. So each $t\in[0,T]$ is in $[s_i,s_i+\theta]$ for some $i$. Then $\CC_B(s_i)$ is at most the essential supremum of $\CC_B$ in each unit interval $[n,n+1]\cap[0,T]$ that has $s_i$ in its interior, and we can avoid integers. At $s_0=0$ use $\CC_B\le C\hat A^3$. By Lemma~\ref{lem:Svar}, applied from each $s_i$ to $s_{i+1}$ or to $t$, and by Corollary~\ref{cor:sum}, for every finite $t\le T$ the variation of $S(t,\cdot)-S(0,\cdot)$ is at most
+\[
+C\sum_i\CC_B(s_i)\le C\Bigl(\sup_{[0,T)}\mathcal E-\mathcal E(0)+\hat A^3\Bigr)\le C(\delta^2+\hat A^3).
+\]
+This is \eqref{eq:entdiff}. For the last claim note that the variation of $S(t)$ differs from $K(U(t))$ by at most $C\sum|\sigma|^3$, where the sum runs over the sound waves in the jumps of $U(t)$. For almost every $t$ every jump is a single wave. Then this is at most $C\Sigma(t)\le C\,\CC_B(t)\le C(\delta^2+\hat A^3)$, again by Corollary~\ref{cor:sum}. At $t=0$ a jump can contain several waves, and there the difference is at most $CA(U_0)^3\le C\hat A^3$.
+\end{proof}
+
+\section{The bound for the sound, and the end of the proof}\label{sec:closing}
+
+We write $\operatorname{Var}g$ for the variation of a periodic function $g$ per period. Let $U$ be the solution with data $U_0$, $|U_0-\bar U|\le\delta$, whose variation per period is at most $\delta$. Then $A(U_0)+K(U_0)\le C_0\delta$. For $0<T\le\infty$ we say that the \emph{bounds $(\hat A,\hat K)$ hold up to $T$} if $U$ exists on $[0,T]$ (on $[0,\infty)$ if $T=\infty$) and $A(U(t))\le\hat A$, $K(U(t))\le\hat K$ for $t=0$ and for almost every $t\le T$. Put $\hat\kappa=\hat K+\hat A^2$. In Section~\ref{sec:clusters} we proved the following.
+
+\begin{proposition}[Entropy variation]\label{prop:entvar}
+There are $C,\kappa_0>0$ such that the following holds. If the bounds $(\hat A,\hat K)$ hold up to $T$ and $\hat A+\hat K\le\kappa_0$, then for every finite $t\le T$ the variation of $S(t,\cdot)-S(0,\cdot)$ per period is at most
+\begin{equation}\label{eq:entdiff}
+C\Bigl(\sup_{[0,T)}\mathcal E-\mathcal E(0)+\hat A^3\Bigr)\le C(\delta^2+\hat A^3),
+\end{equation}
+and $K(U(t))\le K(U_0)+C(\delta^2+\hat A^3)$ for almost every $t\le T$.
+\end{proposition}
+
+\begin{lemma}[One step]\label{lem:onestep}
+Let $A_0>0$ and $K_0\ge0$ be numbers with $A_0+K_0$ small. Let $U(s)$ be close to $\bar U$ with $A(U(s))\le A_0$ and $K(U(s))\le K_0$. Then the solution exists on $[s,s+1]$, and for almost every $t$ in this interval
+\[
+A(U(t))\le A(U(s))+C(K_0+A_0^2)A_0,\qquad K(U(t))\le K(U(s))+CA_0^3 .
+\]
+\end{lemma}
+\begin{proof}
+The solution exists by the local theory. Let $U^\eps$ be front tracking solutions with sampled data for $U(s)$.
+
+\emph{Bounds for $U^\eps$.} We claim that $A(U^\eps)\le2A_0$ and $K(U^\eps)\le2K_0+A_0^2$ on $[s,s+1]$. These functions are piecewise constant in time and change only at interactions. Suppose that one of the bounds is violated for the first time after an interaction at a time $r$, where we take several interactions at one time one after the other. Before this interaction both bounds hold. By Lemma~\ref{lem:int} the state directly after it satisfies them with $3A_0$ and $3K_0+2A_0^2$. So Lemma~\ref{lem:unit}, with these larger numbers, applies to the time interval from $s$ through the first offending interaction at $r$, stopping before any later interaction in the chosen order at that time. Together with Lemma~\ref{lem:restart} it gives up to this moment
+\[
+A(U^\eps(t))\le A(U(s))+C(K_0+A_0^2)A_0+C\eps,\qquad K(U^\eps(t))\le K(U(s))+CA_0^3+C\eps .
+\]
+If $A_0+K_0$ is small, and $\eps$ is small compared with $A_0^2$, then these bounds are smaller than $2A_0$ and $2K_0+A_0^2$, a contradiction. So the claim holds, and with it the last two estimates on $[s,s+1]$.
+
+\emph{A first bound for $U$.} For functions with values near $\bar U$ the number $A$ is comparable with the total variation of $u$ and $p$ per period. This is clear for the diffuse parts. A jump consists of a $z$-wave $\alpha$, a contact and a $w$-wave $\beta$. The contact does not change $u$ and $p$, and the map from $(\alpha,\beta)$ to $([u],[p])$ is invertible, uniformly in the size of the contact. Since $U^\eps(t)\to U(t)$ in $L^1$, the variation of $u(t)$ and $p(t)$ is at most $C(A_0+\eps)$ for every $t\in[s,s+1]$. So $A(U(t))\le CA_0$.
+
+\emph{The limit.} Let $\eps\to0$. For the sound we can now use Lemma~\ref{lem:limits}, because $U$ and $U^\eps$ have sound of strength at most $CA_0$. For the contacts, $S^\eps(t)\to S(t)$ in $L^1$, so the variation of $S(t)$ is at most the lower limit of that of $S^\eps(t)$. The variation of the entropy differs from the strength of the contacts by at most $C\sum|\sigma|^3\le CA_0^3$, for $U$ and, up to $C\eps$, for $U^\eps$.
+\end{proof}
+
+\begin{proposition}[Sound]\label{prop:sound}
+There are $\eta_0,\kappa_0,C>0$ such that the following holds. Let $0<\eta\le\eta_0$, $0<\hat\kappa\le\kappa_0\eta$ and $a=\eta/(4\hat\kappa)$. As always in this section $U$ exists on $[0,T]$ and stays close to $\bar U$.
+\begin{itemize}
+\item[(i)] Let the bounds $(\hat A,\hat K)$ hold up to $T$. Then for almost every $t\in[0,T]$
+\[
+A(U(t))\le A(U_0)+\frac C\eta\,\hat\kappa+C\eta\hat A .
+\]
+\item[(ii)] Let $s\ge0$, and let $A(U(r))\le\hat A$ and $K(U(r))\le\hat K$ for almost every $r\in[s,T]$. Then for almost every $t\in[s+a,T]$
+\[
+A(U(t))\le\frac C\eta\,\hat\kappa+C\eta\hat A .
+\]
+\end{itemize}
+\end{proposition}
+\begin{proof}
+If $\hat A=0$, there is nothing to prove. Let $\hat A>0$. We first prove (i) for $t<a$. By Remark~\ref{rem:times} there are times $0=s_0<s_1<\dots$ with steps between $\frac12$ and $1$ at which the bounds hold, such that $s_{i+1}$ is not in the null set that Lemma~\ref{lem:onestep} excludes for the starting time $s_i$. For almost every $t$ we divide $[0,t]$ by the $s_i<t$ into $M\le2a+1$ steps. Apply Lemma~\ref{lem:onestep} to each step. Its assumptions hold at the beginning of each step with $A_0=\hat A$ and $K_0=\hat K$. The sound grows by at most $CM\hat\kappa\hat A\le C(\hat\kappa+\eta)\hat A$.
+
+For $t\ge a$ the claim (i) follows from (ii) with $s=0$. We prove (ii). By Lemma~\ref{lem:balance} it is enough to bound $\mu_w^+(t,\T)$ and $\mu_z^+(t,\T)$. We treat the first one. The runs that we use start at times at which the bounds hold, and so their strengths are at most $2\hat A$ and $2\hat K+\hat A^2$. Hence Lemma~\ref{lem:onestrip} needs that $M\hat\kappa$ is small. Here $M\hat\kappa\le(2a+1)\hat\kappa=\frac12\eta+\hat\kappa$, and this is small if $\eta_0$ and $\kappa_0$ are small. By Remark~\ref{rem:times}, applied to a countable dense set of times in $[s,T]$ at which the bounds hold, we can choose for almost every $t\in[s+a,T]$ a time $t_0\ge s$ with $\frac a2\le t-t_0\le a$, such that Corollary~\ref{cor:decay} holds on $[t_0,t]$ with at most $2a+1$ steps and the bounds hold at $t_0$ and at the intermediate times. With $J$ equal to one period it gives for each $\eta'>0$
+\[
+\mu_w^+(t,\T)\le\frac Ca+C\sum_i\bar{\mathcal S}(P_i)+\eta' .
+\]
+The strips $P_i$ are disjoint in each run, and they are followed in at most $2a+1$ steps of length at most one. By Lemma~\ref{lem:charge}(iii) the sources of all strips together are at most $C\hat\kappa\hat A$ in each step. At the two ends of each step the terms $\hat A^2V$ in \eqref{eq:Sbar} add up to at most $C\hat A^3$. So
+$\sum_i\bar{\mathcal S}(P_i)\le CM\hat\kappa\hat A\le C(\hat\kappa+\eta)\hat A$. Since $\hat\kappa\le\kappa_0\eta$, the claim follows.
+\end{proof}
+
+\begin{theorem}[Global solutions]\label{thm:global}
+Let the gas law be as in Section~\ref{sec:setup}, that is, let $e$ be smooth and strictly convex near $\bar U$ with \eqref{eq:gas}. There are $\delta_0,C>0$ that depend only on the gas law and on $\bar U$, such that for every $\delta\le\delta_0$ and all data $U_0$ with period one in $m$, $|U_0-\bar U|\le\delta$ and variation at most $\delta$ per period, the Euler system \eqref{eq:euler} has an entropy solution $U$ for all $t\ge0$, periodic in $m$, whose variation per period is at most $C\delta$ at every time.
+\end{theorem}
+\begin{proof}
+If $\delta=0$, then $U$ is constant. Let $\delta>0$. Let $\hat K=2C_0\delta$ and $\hat A=\Gamma\delta$, where $\Gamma\ge4C_0$ is chosen below. Let $T^*$ be the supremum of the times $T$ up to which the bounds $(\hat A,\hat K)$ hold. By Lemma~\ref{lem:onestep} with $s=0$, $A_0=2C_0\delta$ and $K_0=C_0\delta$, we have $T^*\ge1$ for small $\delta$. Suppose that $T^*<\infty$. By Proposition~\ref{prop:entvar}, for almost every $t<T^*$
+\[
+K(U(t))\le C_0\delta+C(\delta^2+\Gamma^3\delta^3)\le\tfrac32C_0\delta
+\]
+for $\delta$ small, depending on $\Gamma$. Let $C_2$ be the constant in Proposition~\ref{prop:sound}. Fix $\eta\le\eta_0$ with $C_2\eta\le\frac18$. Then
+\[
+A(U(t))\le C_0\delta+\frac{C_2}\eta(2C_0\delta+\Gamma^2\delta^2)+\tfrac18\Gamma\delta\le\tfrac12\Gamma\delta ,
+\]
+if first $\Gamma=8C_0(1+2C_2/\eta)$ and then $\delta$ is small. By Lemma~\ref{lem:mean} the solution stays close to $\bar U$. Now apply Lemma~\ref{lem:onestep} with a time $s\in(T^*-\frac12,T^*)$ at which these better bounds hold, and take them as $A_0$ and $K_0$. For small $\delta$ the bounds $(\hat A,\hat K)$ hold up to $s+1>T^*$. This is a contradiction, so $T^*=\infty$.
+
+The bounds hold for almost every $t$. Since $U$ is continuous in time with values in $L^1$ and the variation is lower semicontinuous, the variation is at most $C\delta$ for every $t$.
+\end{proof}
+
+\begin{theorem}[Long times]\label{thm:long}
+Let $U$ be the solution constructed in Theorem~\ref{thm:global}, that is, the trajectory of the standard Riemann semigroup. If $\delta_0$ is small enough, the following holds.
+\begin{itemize}
+\item[(i)] The entropy $S(t,\cdot)$ converges in variation to a function $S_\infty$ as $t\to\infty$.
+\item[(ii)] The strength of the largest shock tends to zero. (It is zero if there is no shock.)
+\item[(iii)] Let $K_\infty$ be the variation of $S_\infty$ per period. There is a constant $C$ that depends only on the gas law and on $\bar U$, such that for every $t>0$ the variation of $u(t,\cdot)$ and of $p(t,\cdot)$ per period is at most
+\[
+C\Bigl(K_\infty+\frac1t\Bigr),
+\]
+and the variation of $S(t,\cdot)-S_\infty$ is at most the square of this number, with another $C$.
+\end{itemize}
+In particular, if $S_\infty$ is constant, then $U$ converges to a constant state, the variation of $u$ and $p$ is at most $C/t$, and the variation of $S$ is at most $C/t^2$.
+\end{theorem}
+The rate $1/t$ is the one of Glimm and Lax \cite{GL} for the isentropic equations. By Proposition~\ref{prop:entvar}, $K_\infty\le\operatorname{Var}S(0,\cdot)+C\delta^2$. So for data with constant entropy the variation of the sound is at most $C(\delta^2+1/t)$, although shocks create entropy that need not be constant.
+\begin{proof}
+Let $\CC_B(t)$ be as in Theorem~\ref{thm:main}, with $B=B_0$. By Corollary~\ref{cor:sum} its essential suprema over unit intervals of time have a finite sum, so the essential supremum of $\CC_B$ on $[n,n+1]$ tends to zero.
+
+(ii) Let $t$ be large, and let $U(t)$ have a jump at the point $m$. Let $|\sigma|$ be the larger one of the strengths of the two sound waves in its Riemann problem. If $\sigma=0$, the jump is a contact, and there is nothing to show. Let $|\sigma|>0$. At almost every time this is the strength of a single shock, but we treat all times. Since $u$ and $p$ are continuous across contacts, the jumps of $u$ and $p$ at $m$ satisfy $|[u]|+|[p]|\ge c|\sigma|$. Choose $s\in\Theta_B$ with $t-\theta<s<t$, with $\theta$ and $\Theta_B$ from Section~\ref{sec:clusters}. So the bounds hold at $s$, and $\CC_B(s)$ is at most its essential supremum on $[t-1,t]$. Take front tracking solutions $U^\eps$ that start from $U(s)$. Let $J$ be an open interval around $m$ such that none of them has a front at an end of $J$ at time $t$. If $t$ is an interaction time of one of them, we count the fronts that come in. Since $U^\eps(t)\to U(t)$ in $L^1$, the variation of $u^\eps(t)$ and $p^\eps(t)$ in $J$ is at least $\frac c2|\sigma|$ for small $\eps$. It is at most $C$ times the strength of the sound fronts in $J$, up to $C\eps$. So,
+after we pass to a subsequence of $\eps\to0$, for one of the two families the strip that ends in $J$ has $M\ge c|\sigma|$ with a smaller constant $c$. If $J$ is short, this is at least $B_*|J|$, and for small $\eps$ it is at least $\sqrt\eps$. Lemma~\ref{lem:dense} gives $|\sigma|^3\le C\,\CC_B(s)$, and this tends to zero as $t\to\infty$.
+
+(i) Choose times $s_0<s_1<\dots$ as in the proof of Proposition~\ref{prop:entvar}. By Lemma~\ref{lem:Svar} the variation of $S(r)-S(s_i)$ is at most $C\,\CC_B(s_i)$ for $r\in[s_i,s_{i+1}]$, and $\sum_i\CC_B(s_i)<\infty$. The mean of $S(t)$ over a period also converges, by Lemma~\ref{lem:budget}. So $S(t)$ is a Cauchy family in the space of functions of bounded variation as $t\to\infty$.
+
+(iii) For $s\ge0$ let $A_s$ and $K_s$ be the essential suprema of $A(U(r))$ and of $K(U(r))$ over $r\ge s$. They do not increase in $s$ and are at most $C\delta$. We use two estimates.
+
+\emph{First estimate: for all $s\ge0$}
+\begin{equation}\label{eq:tailK}
+K_s\le2K_\infty+C_3A_s^2,\qquad\operatorname{Var}\bigl(S(r,\cdot)-S_\infty\bigr)\le C(K_\infty+A_s)^2\ \text{ for almost every }r\ge s .
+\end{equation}
+Almost every $r\ge s$ has $A(U(r))\le A_s$ and $K(U(r))\le K_s$. Fix such an $r$ and start at the time $r$ instead of zero. Then the bounds $(A_s,K_s)$ hold up to $\infty$. The first bound in \eqref{eq:entdiff} and Lemma~\ref{lem:budget} give for all $t\ge r$
+\[
+\operatorname{Var}\bigl(S(t,\cdot)-S(r,\cdot)\bigr)\le C\bigl((A_s+K_s)^2+A_s^3\bigr)\le C(A_s+K_s)^2 .
+\]
+By (i) the same bound holds for $S_\infty-S(r,\cdot)$. At a jump of $U(r)$ the number $[S]$ differs from the signed strength $k$ of the contact at most by $C$ times the sum of the cubes of the strengths of the two sound waves. So
+$K(U(r))\le\operatorname{Var}S(r,\cdot)+CA_s^3\le K_\infty+C(A_s+K_s)^2$. This holds for almost every $r\ge s$, hence $K_s\le K_\infty+C(A_s+K_s)^2$. For small $\delta$ this gives the first bound in \eqref{eq:tailK}, and then the second one.
+
+\emph{Second estimate: there are constants $L$ and $\Lambda$ such that for all $s\ge0$ with $A_s>\Lambda K_\infty$}
+\begin{equation}\label{eq:halving}
+A_{s'}\le\tfrac12A_s\qquad\text{for }s'=s+\frac L{A_s} .
+\end{equation}
+Write $\alpha=A_s>0$. By \eqref{eq:tailK} we can use Proposition~\ref{prop:sound}(ii) with $\hat A=\alpha$ and $\hat K=2K_\infty+C_3\alpha^2$. Then $\hat\kappa=2K_\infty+(C_3+1)\alpha^2\le C_4(K_\infty+\alpha^2)$ with $C_4=C_3+2$. Let $C_2$ be the constant in Proposition~\ref{prop:sound}, and choose
+\[
+\eta=\frac{4C_2C_4}\alpha\,(K_\infty+\alpha^2),\qquad\text{so that}\qquad\hat\kappa\le\frac{\alpha\eta}{4C_2},\qquad\frac{C_2}\eta\,\hat\kappa\le\frac\alpha4 .
+\]
+Since $K_\infty<\alpha/\Lambda$, we have $\eta\le4C_2C_4(\Lambda^{-1}+\alpha)$. If $\Lambda$ is large and $\delta$ is small, then $\eta\le\eta_0$, $C_2\eta\alpha\le\frac14\alpha$ and $\hat\kappa\le\kappa_0\eta$. So $A(U(t))\le\frac12\alpha$ for almost every $t\ge s+\eta/(4\hat\kappa)$. Since $\hat\kappa\ge K_\infty+\alpha^2$, this waiting time is at most $C_2C_4/\alpha$. This proves \eqref{eq:halving} with $L=C_2C_4$.
+
+\emph{Conclusion.} We claim that $A_t\le\Lambda K_\infty+2L/t$ for all $t>0$. Let $A_t>\Lambda K_\infty$. Put $s_0=0$ and $s_{i+1}=s_i+L/A_{s_i}$. Since $A_s$ does not increase, \eqref{eq:halving} holds for all $s_i\le t$. The steps are at least $L/A_0$, so there is a last $s_n\le t$. For $i\le n$ we have $A_{s_i}\ge2^{n-i}A_{s_n}$. Hence
+\[
+t<s_{n+1}=\sum_{i=0}^n\frac L{A_{s_i}}\le\frac{2L}{A_{s_n}}\le\frac{2L}{A_t} .
+\]
+This is the claim. So for almost every $r\ge t$ the variation of $u(r,\cdot)$ and $p(r,\cdot)$ is at most $CA_t\le C(K_\infty+1/t)$, and by \eqref{eq:tailK} the variation of $S(r,\cdot)-S_\infty$ is at most $C(K_\infty+1/t)^2$. Let $r$ decrease to $t$. Since $U(r)\to U(t)$ in $L^1$ and the variation is lower semicontinuous, both bounds also hold at the time $t$. If $K_\infty=0$, the variation of $U(t)$ tends to zero, and since the means of the conserved quantities do not depend on time, $U$ converges to a constant state.
+\end{proof}
+
+\begin{remark}
+The bound in (iii) allows sound that does not decay, and this happens. The solutions of Temple and Young \cite{TY} have no shocks and are periodic in space and time, with entropy that is not constant. For them $S$ does not depend on time, and the sound does not decay. For small solutions of this kind (iii) says that the variation of the sound is at most a constant times the variation of $S$. We do not know whether the linear dependence on $K_\infty$ is optimal.
+\end{remark}
+
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{AFP} L. Ambrosio, N. Fusco and D. Pallara, \emph{Functions of bounded variation and free discontinuity problems}, Oxford Mathematical Monographs, Oxford University Press, 2000.
+\bibitem{BressanBook} A. Bressan, \emph{Hyperbolic systems of conservation laws. The one-dimensional Cauchy problem}, Oxford Lecture Series in Mathematics and its Applications 20, Oxford University Press, 2000.
+\bibitem{BC} A. Bressan and R. M. Colombo, \emph{Decay of positive waves in nonlinear systems of conservation laws}, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) \textbf{26} (1998), 133--160.
+\bibitem{CD} G.-Q. Chen and C. M. Dafermos, \emph{The vanishing viscosity method in one-dimensional thermoelasticity}, Trans. Amer. Math. Soc. \textbf{347} (1995), 531--541.
+\bibitem{Dafermos} C. M. Dafermos, \emph{Hyperbolic conservation laws in continuum physics}, Grundlehren der mathematischen Wissenschaften 325, Springer, 3rd edition, 2010.
+\bibitem{Glimm} J. Glimm, \emph{Solutions in the large for nonlinear hyperbolic systems of equations}, Comm. Pure Appl. Math. \textbf{18} (1965), 697--715.
+\bibitem{GL} J. Glimm and P. D. Lax, \emph{Decay of solutions of systems of nonlinear hyperbolic conservation laws}, Mem. Amer. Math. Soc. \textbf{101} (1970).
+\bibitem{Lax} P. D. Lax, \emph{Development of singularities of solutions of nonlinear hyperbolic partial differential equations}, J. Math. Phys. \textbf{5} (1964), 611--613.
+\bibitem{MR} A. Majda and R. Rosales, \emph{Resonantly interacting weakly nonlinear hyperbolic waves. I. A single space variable}, Stud. Appl. Math. \textbf{71} (1984), 149--179.
+\bibitem{QX15} P. Qu and Z. Xin, \emph{Long time existence of entropy solutions to the one-dimensional non-isentropic Euler equations with periodic initial data}, Arch. Ration. Mech. Anal. \textbf{216} (2015), 221--259.
+\bibitem{QX16} P. Qu and Z. Xin, \emph{Global entropy solutions to weakly nonlinear gas dynamics}, arXiv:1606.00555, 2016.
+\bibitem{TY96} B. Temple and R. Young, \emph{The large time stability of sound waves}, Comm. Math. Phys. \textbf{179} (1996), 417--466.
+\bibitem{TY} B. Temple and R. Young, \emph{Time-periodic solutions of the compressible Euler equations and the nonlinear theory of sound}, arXiv:2406.00200v3, 2026.
+\bibitem{Wagner} D. H. Wagner, \emph{Equivalence of the Euler and Lagrangian equations of gas dynamics for weak solutions}, J. Differential Equations \textbf{68} (1987), 118--136.
+\end{thebibliography}
+
+\end{document}
