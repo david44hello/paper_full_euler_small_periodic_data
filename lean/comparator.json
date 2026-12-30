@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PeriodicEuler",
+  "theorem_names": [
+    "PeriodicEuler.PeriodBV.clampBV",
+    "PeriodicEuler.PeriodBV.entropy_profile",
+    "PeriodicEuler.Acoustic.clipped_bv",
+    "PeriodicEuler.Acoustic.pressure_bv",
+    "PeriodicEuler.Acoustic.velocity_bv",
+    "PeriodicEuler.Acoustic.summable_of_jump_bound",
+    "PeriodicEuler.Acoustic.integrable_invSpeed",
+    "PeriodicEuler.globalEuler",
+    "PeriodicEuler.periodicEuler",
+    "PeriodicEuler.globalClusters",
+    "PeriodicEuler.shortEntropy",
+    "PeriodicEuler.createdEntropy"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
